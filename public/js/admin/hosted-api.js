@@ -55,7 +55,7 @@
         return request('/rest/v1/editor_files?' + new URLSearchParams(filters), options);
     }
     function pathFilter(path) {
-        return 'eq.' + JSON.stringify(path);
+        return 'eq.' + path;
     }
     async function list(type) {
         const prefix = DIR[type] + '/';

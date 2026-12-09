@@ -80,6 +80,7 @@
             RaineWebsite.roundGroups();
         }
         catch (ex) {
+            $('blog-rows').innerHTML = $('album-rows').innerHTML = emptyRow('Could not load dashboard content. Refresh to retry.');
             RaineWebsite.toast(ex.message);
             if (ex.status === 401) {
                 LocalAdmin.logout();

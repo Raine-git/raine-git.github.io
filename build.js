@@ -7,6 +7,7 @@ const NAVS = ['home', 'blogs', 'albums', 'utilities', 'about'];
 const BLOG_TITLE = 'Articles';
 const embed = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const scriptVersions = {
+    'admin/dashboard': '20261209-load-error',
     'gallery': '20261126-details-header',
     'album-download': '20261126-browser-save',
     'utilities/timezone': '20261126-smooth-scroll',
