@@ -1,9 +1,9 @@
 <div id="read-progress" class="fixed top-0 left-0 h-1 bg-md-primary z-[60] w-0" aria-hidden="true"></div>
 <article class="space-y-6">
   <header class="space-y-4">
-    {{{meta}}}
+    <div id="article-meta">{{{meta}}}</div>
     <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-md-on-surface leading-tight">{{title}}</h1>
-    {{#if excerpt}}<p class="text-lg text-md-on-surface-variant leading-relaxed">{{excerpt}}</p>{{/if}}
+    <p id="article-excerpt" class="text-lg text-md-on-surface-variant leading-relaxed">{{excerpt}}</p>
     <div class="flex items-center gap-2">
       <button
         id="copy-link"

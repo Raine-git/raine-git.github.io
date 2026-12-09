@@ -1,4 +1,5 @@
 (async function () {
+    if (window.articlePageReady) await window.articlePageReady;
     try {
         const root = document.documentElement;
         if (root.classList.contains('collection-loading') && !root.classList.contains('reduce-motion')

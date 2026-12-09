@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { supabase } = require('../config.json');
 
 async function preparePublication() {
-    const response = await fetch(supabase.url + '/rest/v1/rpc/website_publication', {
+    const response = await fetch(supabase.url + '/rest/v1/rpc/website_pages_snapshot', {
         method: 'POST',
         headers: { apikey: supabase.publishableKey, 'Content-Type': 'application/json' },
         body: '{}'
@@ -17,7 +17,7 @@ async function preparePublication() {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'raine-publication-'));
     const digest = crypto.createHash('sha256').update(process.env.GITHUB_SHA);
     for (const name of Object.keys(snapshot).sort()) {
-        if (name !== 'content/site.json' && !/^content\/(blogs\/[a-z0-9-]+\.md|albums\/[a-z0-9-]+\.json)$/.test(name)) {
+        if (name !== 'content/site.json' && !/^content\/albums\/[a-z0-9-]+\.json$/.test(name)) {
             throw Error('Unexpected publication path.');
         }
         const file = path.join(directory, name.slice('content/'.length));

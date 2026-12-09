@@ -1,4 +1,5 @@
-(function () {
+(async function () {
+    if (window.articlePageReady) await window.articlePageReady;
     const body = document.getElementById('post-body');
     if (!body)
         return;

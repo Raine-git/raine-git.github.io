@@ -30,14 +30,25 @@
         return matchMedia('(max-width: 700px)').matches;
     }
     async function load() {
-        if (index)
+        if (index && !window.loadPublicArticles)
             return index;
         try {
             var r = await fetch(RaineWebsite.url('/search-index.json'));
-            index = await r.json();
+            const pages = await r.json();
+            index = pages;
+            if (window.loadPublicArticles) {
+                const posts = await loadPublicArticles();
+                const categories = [...new Set(posts.map(post => post.category).filter(Boolean))];
+                index = pages.concat(categories.map(category => ({
+                    k: 'Category', t: category, s: 'Articles', u: '/blogs/?category=' + encodeURIComponent(category.toLowerCase()), i: 'label'
+                })), posts.map(post => ({
+                    k: 'Blog', t: post.title, s: post.excerpt, x: [post.category, post.tags, post.body].join(' '),
+                    u: '/blog/?slug=' + post.slug, i: 'article'
+                })));
+            }
         }
         catch (e) {
-            index = [];
+            if (!index) index = [];
         }
         return index;
     }

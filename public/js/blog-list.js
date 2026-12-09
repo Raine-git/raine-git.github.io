@@ -1,7 +1,8 @@
-(function () {
+(async function () {
+    if (window.articlePageReady) await window.articlePageReady;
     const byId = id => document.getElementById(id);
     const calendarElement = byId('blog-calendar');
-    if (!calendarElement)
+    if (!calendarElement || (window.articlePageReady && !document.querySelector('[data-blog-card]')))
         return;
 
     const calendar = createRaineWebsiteCalendar(calendarElement);

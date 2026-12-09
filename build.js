@@ -55,7 +55,7 @@ function build() {
         const d = {
             loginLabel: hosted ? 'Email' : 'Username',
             loginType: hosted ? 'email' : 'text',
-            hostedScripts: hosted ? script('admin/connection', hostedModule) : '',
+            hostedScripts: hosted ? script('admin/connection', hostedModule, 'articles-data') : '',
             contentRoute: /^(blogs?|albums?)\//.test(rel),
             siteName: cfg.siteName,
             blogTitle: BLOG_TITLE,
@@ -84,7 +84,7 @@ function build() {
             d['pill_' + n] = d.nav === n ? 'is-active' : '', d['nav_' + n] = d.nav === n ? 'text-md-primary font-bold' : '';
         write(rel, prefix(T.render(name, d)));
     }
-    const site = C.site(), blogs = C.listBlogs(), albums = C.listAlbums(), h = site.home || {}, a = site.about || {};
+    const site = C.site(), blogs = hosted ? [] : C.listBlogs(), albums = C.listAlbums(), h = site.home || {}, a = site.about || {};
     const settingsPage = (rel, name, title, extra = {}) => page(rel, name, {
         pageTitle: title,
         topTitle: title,
@@ -135,13 +135,20 @@ function build() {
         nav: 'blogs',
         isMain: 'true',
         count: comp.plural(blogs.length, 'Article'),
-        tagButtons,
+        tagButtons: hosted ? '<button type="button" data-blog-value="">All tags</button>' : tagButtons,
         calendarId: 'blog-calendar',
-        list: blogDetails.map(comp.blogCard).join('') || comp.empty('article', 'No posts yet.'),
+        list: hosted ? '' : blogDetails.map(blog => comp.blogCard(blog)).join('') || comp.empty('article', 'No posts yet.'),
         fab: comp.adminFab('/admin/blog/', 'add', 'New post'),
         loadCollection: true,
-        scripts: script('m3-calendar', 'blog-list', 'collection-loading')
+        scripts: script('m3-calendar', ...(hosted ? ['article-components', 'articles-live'] : []), 'blog-list', 'collection-loading')
     });
+    if (hosted) {
+        page('blog/index.html', 'blog', {
+            pageTitle: 'Article', topTitle: BLOG_TITLE, nav: 'blogs', backHref: '/blogs/',
+            loadCollection: true, fab: comp.adminFab('/admin/blog/', 'edit', 'Edit'),
+            scripts: script('article-components', 'articles-live', 'blog-reader', 'collection-loading')
+        });
+    }
     blogs.forEach((b, i) => {
         const link = (p, label, align) => p ? `<a href="/blog/${p.slug}/" class="p-4 m3-card hover:bg-md-surface-container-highest transition space-y-1 ${align}"><span class="block text-xs text-md-on-surface-variant">${label}</span><span class="block font-bold text-sm">${esc(p.title)}</span></a>` : '<span></span>';
         page(`blog/${b.slug}/index.html`, 'blog', {
