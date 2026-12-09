@@ -77,6 +77,13 @@ http.createServer(async (req, res) => {
     catch {
         return json(res, 400, { error: 'Invalid URL' });
     }
+    if (url.pathname === '/api/lan/address' && req.method === 'GET') {
+        const remote = (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+        const addresses = remote === '::1' || remote.startsWith('127.')
+            ? Object.values(require('node:os').networkInterfaces()).flat().filter(item => item && !item.internal && item.family === 'IPv4').map(item => item.address)
+            : [remote];
+        return json(res, 200, { addresses });
+    }
     if (url.pathname.startsWith('/api/lan/')) {
         try { return await require('./lib/lan-pairing')(req, res, url.pathname.slice(9), body, json); }
         catch { return json(res, 400, { error: 'Invalid pairing request.' }); }

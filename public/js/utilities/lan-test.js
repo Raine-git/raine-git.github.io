@@ -114,13 +114,27 @@
     }
 
 
+    const ipHint = 'Hidden by this browser. Check Wi-Fi or Ethernet details in your device settings.';
+    function showAddresses(addresses) {
+        const unique = [...new Set(addresses.filter(Boolean))];
+        if (unique.length) el('ip').textContent = unique.join(', ');
+    }
+    if (window.RaineHostedConfig) {
+        el('ip').textContent = 'Create or join a test to check.';
+    } else {
+        el('ip').textContent = ipHint;
+        fetch(RaineWebsite.url('/api/lan/address'), { cache: 'no-store' })
+            .then(response => response.json()).then(data => showAddresses(data.addresses)).catch(() => {});
+    }
     async function api(action, data) {
-        const response = await fetch(window.RaineWebsite.url('/api/lan/' + action), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data), cache: 'no-store'
+        const config = window.RaineHostedConfig;
+        const endpoint = config ? config.url + '/rest/v1/rpc/lan_pair' : window.RaineWebsite.url('/api/lan/' + action);
+        const response = await fetch(endpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...(config ? { apikey: config.publishableKey } : {}) },
+            body: JSON.stringify(config ? { action, payload: data } : data), cache: 'no-store'
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Pairing unavailable.');
+        if (!response.ok || result.error) throw new Error(result.error || 'Pairing unavailable.');
         return result;
     }
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -129,7 +143,10 @@
     async function makeRoom(s, sdp) {
         let room;
         try { room = await api('create', { sdp }); }
-        catch { return; } // Static hosts use the manual offer and answer.
+        catch {
+            if (session === s && channelPending(s)) status('Six-digit pairing is unavailable. Send the offer below and choose Manual offer on the joining device.');
+            return;
+        }
         if (session !== s || !channelPending(s)) return;
         el('code').value = room.code;
         el('code').hidden = true;
@@ -232,6 +249,10 @@
             if (session !== s || pc.iceGatheringState !== 'complete') return;
             clearTimeout(s.timer);
             const { type, sdp } = pc.localDescription;
+            const addresses = [...sdp.matchAll(/^a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ host\b/gmi)]
+                .map(match => match[1]).filter(address => /^[\d.]+$/.test(address) || /^[\da-f:]+$/i.test(address) && address.includes(':'));
+            if (addresses.length) showAddresses(addresses);
+            else if (window.RaineHostedConfig) el('ip').textContent = ipHint;
             if (!/^a=candidate:/m.test(sdp)) return end('No local connection candidates were available in this browser.');
             if (host) {
                 makeRoom(s, sdp);
