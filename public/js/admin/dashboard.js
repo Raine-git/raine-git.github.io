@@ -11,7 +11,61 @@
         user.type = 'email';
         user.previousElementSibling.textContent = 'Email';
     }
+    let deviceRequest = 0;
+    let lastDevice = '';
+    async function loadDevices(append = false) {
+        if (!LocalAdmin.listDevices || !$('device-register')) return;
+        const generation = ++deviceRequest;
+        $('device-register').hidden = false;
+        $('device-more').hidden = true;
+        $('device-status').textContent = 'Loading devices…';
+        if (!append) {
+            lastDevice = '';
+            $('device-rows').replaceChildren();
+        }
+        try {
+            const rows = await LocalAdmin.listDevices(lastDevice);
+            if (generation !== deviceRequest || !LocalAdmin.session()) return;
+            for (const dev of rows.slice(0, 50)) {
+                const row = document.createElement('div');
+                row.className = 'm3-item';
+                const info = document.createElement('div');
+                const id = document.createElement('strong');
+                id.className = 'm3-title';
+                id.textContent = RaineWebsiteDevice.format(dev.device_id);
+                const details = document.createElement('span');
+                details.className = 'm3-sub';
+                details.textContent = [dev.device_type, dev.operating_system, dev.browser].join(' · ');
+                const times = document.createElement('span');
+                times.className = 'm3-sub';
+                times.textContent = 'First seen ' + new Date(dev.first_seen).toLocaleString() +
+                    ' · Last seen ' + new Date(dev.last_seen).toLocaleString();
+                info.append(id, details, times);
+                row.append(info);
+                $('device-rows').append(row);
+                lastDevice = dev.device_id;
+            }
+            $('device-more').hidden = rows.length <= 50;
+            $('device-status').textContent = lastDevice ? '' : 'No device visits recorded yet.';
+        } catch (error) {
+            if (generation !== deviceRequest) return;
+            $('device-status').textContent = 'Could not load devices. ' + error.message;
+            $('device-more').hidden = !append;
+        }
+    }
+    $('device-refresh')?.addEventListener('click', () => loadDevices());
+    $('device-more')?.addEventListener('click', () => loadDevices(true));
+    function clearDevices() {
+        deviceRequest++;
+        lastDevice = '';
+        $('device-rows')?.replaceChildren();
+        if ($('device-register')) $('device-register').hidden = true;
+    }
+    document.addEventListener('raine-website:admin-session', event => {
+        if (!event.detail?.authenticated) clearDevices();
+    });
     function showLogin() {
+        clearDevices();
         $('dash-view').classList.add('hidden');
         $('login-view').classList.remove('hidden');
     }
@@ -41,7 +95,7 @@
     const draft = ' <span class="ml-1 text-[10px] px-2 py-0.5 rounded-md bg-md-tertiary-container text-md-on-tertiary-container font-semibold align-middle">DRAFT</span>';
     const emptyRow = t => `<div class="m3-item justify-center text-sm text-md-on-surface-variant">${t}</div>`;
     async function showDash() {
-        const ses = LocalAdmin.session();
+        loadDevices();
         $('login-view').classList.add('hidden');
         $('dash-view').classList.remove('hidden');
         $('dash-sub').textContent = window.RaineHostedAdmin ? 'Published articles are visible immediately. Albums update on the next site build. Drafts stay private.' : 'Site management';

@@ -250,5 +250,26 @@
         };
     }
     window.RaineWebsiteDevice = { getId, format, reset, collect };
+    async function recordVisit() {
+        const config = window.RaineHostedConfig;
+        if (!config || !window.RaineWebsite.hasDeviceNotice?.()) return;
+        const ua = navigator.userAgent || '';
+        const hints = navigator.userAgentData;
+        const os = detectOS(ua, hints, {}, navigator.maxTouchPoints || 0);
+        const browser = await detectBrowser(ua, hints, {});
+        let type = 'Unknown';
+        if (os.name === 'iPadOS' || /Tablet/i.test(ua) || (os.name === 'Android' && !/Mobile/i.test(ua))) type = 'Tablet';
+        else if (os.name === 'iOS' || os.name === 'Android' || hints?.mobile) type = 'Phone';
+        else if (/Windows|macOS|Linux|ChromeOS/.test(os.name)) type = 'Computer';
+        await fetch(config.url + '/rest/v1/rpc/record_device_visit', {
+            method: 'POST', headers: { apikey: config.publishableKey, 'Content-Type': 'application/json' },
+            cache: 'no-store', credentials: 'omit',
+            body: JSON.stringify({ p_device_id: getId(), p_device_type: type,
+                p_operating_system: os.name.slice(0, 48), p_browser: browser.name.slice(0, 48) })
+        });
+    }
+    const logVisit = () => recordVisit().catch(() => {});
+    document.addEventListener('raine-website:notice-accepted', logVisit);
+    logVisit();
     getId(); // make sure this browser has an ID from its very first visit
 })();

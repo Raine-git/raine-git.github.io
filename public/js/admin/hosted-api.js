@@ -99,5 +99,14 @@
         });
     }
     const previewUrl = src => blobs[src] || (src?.startsWith('data:image/') ? src : RaineWebsite.url(src));
-    window.LocalAdmin = window.RaineHostedAdmin = { DIR, blobs, login, logout, session, checkSession, requireSession, list, read, exists, writeText, remove, upload, readSite, writeSite, previewUrl };
+    async function listDevices(after) {
+        if (!session()) throw Error('Please sign in again.');
+        const query = new URLSearchParams({
+            select: 'device_id,device_type,operating_system,browser,first_seen,last_seen',
+            order: 'device_id.asc', limit: '51'
+        });
+        if (after) query.set('device_id', 'gt.' + after);
+        return request('/rest/v1/visitor_devices?' + query);
+    }
+    window.LocalAdmin = window.RaineHostedAdmin = { listDevices, DIR, blobs, login, logout, session, checkSession, requireSession, list, read, exists, writeText, remove, upload, readSite, writeSite, previewUrl };
 })();

@@ -243,18 +243,20 @@
     }
     function hasConsent() {
         try {
-            if (localStorage.getItem(consentKey))
+            if (localStorage.getItem(consentKey) === '2')
                 return true;
         }
         catch { }
-        return /(?:^|; )gconsent=1/.test(document.cookie);
+        return /(?:^|; )gconsent=2(?:;|$)/.test(document.cookie);
     }
+    window.RaineWebsite.hasDeviceNotice = hasConsent;
     function dismissConsent() {
         try {
-            localStorage.setItem(consentKey, '1');
+            localStorage.setItem(consentKey, '2');
         }
         catch { }
-        document.cookie = 'gconsent=1; Max-Age=31536000; SameSite=Lax; Path=/';
+        document.cookie = 'gconsent=2; Max-Age=31536000; SameSite=Lax; Path=/';
+        document.dispatchEvent(new Event('raine-website:notice-accepted'));
         consentNotice?.classList.remove('show');
         setTimeout(() => consentNotice?.classList.add('hidden'), 250);
     }
