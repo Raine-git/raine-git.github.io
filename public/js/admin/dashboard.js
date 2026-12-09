@@ -6,6 +6,11 @@
         '"': '&quot;',
         "'": '&#39;'
     }[c]));
+    if (window.RaineHostedAdmin) {
+        const user = $('login-user');
+        user.type = 'email';
+        user.previousElementSibling.textContent = 'Email';
+    }
     function showLogin() {
         $('dash-view').classList.add('hidden');
         $('login-view').classList.remove('hidden');
@@ -39,7 +44,7 @@
         const ses = LocalAdmin.session();
         $('login-view').classList.add('hidden');
         $('dash-view').classList.remove('hidden');
-        $('dash-sub').textContent = 'Site management';
+        $('dash-sub').textContent = window.RaineHostedAdmin ? 'Private editor workspace. Changes saved here await publication.' : 'Site management';
         $('blog-rows').innerHTML = $('album-rows').innerHTML = emptyRow('Loading…');
         try {
             const [blogs, albums] = await Promise.all([LocalAdmin.list('blogs'), LocalAdmin.list('albums')]);
@@ -87,7 +92,7 @@
         if (!b)
             return;
         const d = JSON.parse(b.dataset.del);
-        if (!(await RaineWebsiteUI.confirm('Delete this item?', 'Delete “' + d.name + '”? This removes it from local storage.', {
+        if (!(await RaineWebsiteUI.confirm('Delete this item?', 'Delete “' + d.name + '”? This removes it from the editor.', {
             confirmText: 'Delete',
             destructive: true
         })))
@@ -96,7 +101,7 @@
             await LocalAdmin.remove(d.path, d.sha, `Delete ${d.path}`);
             b.closest('.m3-item').remove();
             RaineWebsite.roundGroups();
-            RaineWebsite.toast('Deleted locally.');
+            RaineWebsite.toast('Deleted.');
         }
         catch (ex) {
             RaineWebsite.toast(ex.message);

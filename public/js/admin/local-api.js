@@ -1,5 +1,5 @@
 // Send editor changes to the local server so they can be saved to disk.
-window.LocalAdmin = (() => {
+window.LocalAdmin = window.RaineHostedAdmin || (() => {
     const DIR = { blogs: 'content/blogs', albums: 'content/albums', uploads: 'content/uploads' }, blobs = {};
     async function api(url, options = {}) {
         const r = await fetch('/api/local/' + url, { credentials: 'same-origin', ...options });

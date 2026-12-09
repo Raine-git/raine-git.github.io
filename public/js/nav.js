@@ -198,6 +198,10 @@
         if (typeof authenticated !== 'boolean') {
             authenticated = false;
             try {
+                if (window.RaineHostedAdmin) {
+                    applyAdminState(await window.RaineHostedAdmin.checkSession());
+                    return;
+                }
                 const response = await fetch('/api/local/session', {
                     credentials: 'same-origin',
                     cache: 'no-store',

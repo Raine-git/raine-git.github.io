@@ -47,6 +47,7 @@ function build() {
     const prefix = html => base ? html.replace(/\b(href|src|action)="\/(?!\/)/g, `$1="${base}/`) : html;
     function page(rel, name, o = {}) {
         const d = {
+            hostedScripts: process.env.GITHUB_ACTIONS === 'true' && cfg.supabase ? script('admin/connection', 'admin/hosted-api') : '',
             contentRoute: /^(blogs?|albums?)\//.test(rel),
             siteName: cfg.siteName,
             blogTitle: BLOG_TITLE,
@@ -454,6 +455,8 @@ function build() {
     copy(vendorDir, 'vendor');
     copy(path.join(ROOT, 'public', 'css'), 'css');
     copy(path.join(ROOT, 'public', 'js'), 'js');
+    if (process.env.GITHUB_ACTIONS === 'true' && cfg.supabase)
+        write('js/admin/connection.js', 'window.RaineHostedConfig = ' + embed(cfg.supabase) + ';');
     copy(path.join(ROOT, 'public', 'images'), 'images');
     copy(path.join(ROOT, 'public', 'data'), 'data');
     copy(path.join(ROOT, 'content', 'uploads'), 'uploads');
