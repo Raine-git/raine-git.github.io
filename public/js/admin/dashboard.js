@@ -44,7 +44,7 @@
         const ses = LocalAdmin.session();
         $('login-view').classList.add('hidden');
         $('dash-view').classList.remove('hidden');
-        $('dash-sub').textContent = window.RaineHostedAdmin ? 'Private editor workspace. Changes saved here await publication.' : 'Site management';
+        $('dash-sub').textContent = window.RaineHostedAdmin ? 'Profile changes and non-draft content publish on the next site build. Drafts stay private.' : 'Site management';
         $('blog-rows').innerHTML = $('album-rows').innerHTML = emptyRow('Loading…');
         try {
             const [blogs, albums] = await Promise.all([LocalAdmin.list('blogs'), LocalAdmin.list('albums')]);
