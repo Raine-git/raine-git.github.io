@@ -31,7 +31,7 @@ self.addEventListener('fetch', event => {
     const url = new URL(request.url);
     if (request.method !== 'GET' || !url.href.startsWith(scope) || request.headers.has('range')) return;
     const route = url.pathname.slice(new URL(scope).pathname.length);
-    if (/^(admin|api)(\/|$)/.test(route)) return;
+    if (/^(admin|api|js\/admin)(\/|$)/.test(route)) return;
     const page = request.mode === 'navigate';
     if (page && /^(blogs?|albums?)(\/|$)/.test(route)) {
         const fallback = async () => {

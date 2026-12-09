@@ -36,6 +36,11 @@ function computeBase(cfg) {
 function build() {
     const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
     const base = computeBase(cfg);
+    const hosted = process.env.GITHUB_ACTIONS === 'true';
+    if (hosted && !cfg.supabase?.publishableKey) throw Error('Missing hosted editor configuration');
+    const adminApi = hosted ? [] : ['admin/local-api'];
+    const hostedSource = hosted ? fs.readFileSync(path.join(ROOT, 'public/js/admin/hosted-api.js')) : null;
+    const hostedModule = hosted && 'admin/hosted-' + require('node:crypto').createHash('sha256').update(hostedSource).digest('hex').slice(0, 12);
     fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
     fs.mkdirSync(OUT, { recursive: true });
     const write = (rel, data) => {
@@ -47,7 +52,9 @@ function build() {
     const prefix = html => base ? html.replace(/\b(href|src|action)="\/(?!\/)/g, `$1="${base}/`) : html;
     function page(rel, name, o = {}) {
         const d = {
-            hostedScripts: process.env.GITHUB_ACTIONS === 'true' && cfg.supabase ? script('admin/connection', 'admin/hosted-api') : '',
+            loginLabel: hosted ? 'Email' : 'Username',
+            loginType: hosted ? 'email' : 'text',
+            hostedScripts: hosted ? script('admin/connection', hostedModule) : '',
             contentRoute: /^(blogs?|albums?)\//.test(rel),
             siteName: cfg.siteName,
             blogTitle: BLOG_TITLE,
@@ -337,7 +344,7 @@ function build() {
         navAuthGate: '1',
         pageTitle: 'Administrator',
         topTitle: 'Administrator',
-        scripts: script('markdown', 'raine-website-content', 'admin/local-api', 'admin/dashboard')
+        scripts: script('markdown', 'raine-website-content', ...adminApi, 'admin/dashboard')
     });
     page('admin/blog/index.html', 'admin-blog-edit', {
         ...adm,
@@ -345,7 +352,7 @@ function build() {
         backHref: '/admin/',
         pageTitle: 'Blog editor',
         topTitle: 'Blog editor',
-        scripts: script('markdown', 'markdown-visual', 'raine-website-content', 'admin/local-api', 'cropper', 'admin/blog-editor')
+        scripts: script('markdown', 'markdown-visual', 'raine-website-content', ...adminApi, 'cropper', 'admin/blog-editor')
     });
     page('admin/album/index.html', 'admin-album-edit', {
         ...adm,
@@ -353,7 +360,7 @@ function build() {
         backHref: '/admin/',
         pageTitle: 'Album editor',
         topTitle: 'Album editor',
-        scripts: script('raine-website-content', 'admin/local-api', 'cropper', 'admin/album-editor')
+        scripts: script('raine-website-content', ...adminApi, 'cropper', 'admin/album-editor')
     });
     page('admin/site/index.html', 'admin-site-edit', {
         ...adm,
@@ -361,7 +368,7 @@ function build() {
         backHref: '/admin/',
         pageTitle: 'About & contact editor',
         topTitle: 'About & contact editor',
-        scripts: script('admin/local-api', 'admin/site-editor')
+        scripts: script(...adminApi, 'admin/site-editor')
     });
     page('404.html', '404', { pageTitle: 'Not found', topTitle: 'Not found', backHref: '/' });
     const index = [
@@ -455,7 +462,8 @@ function build() {
     copy(vendorDir, 'vendor');
     copy(path.join(ROOT, 'public', 'css'), 'css');
     copy(path.join(ROOT, 'public', 'js'), 'js');
-    if (process.env.GITHUB_ACTIONS === 'true' && cfg.supabase)
+    if (hosted) write('js/' + hostedModule + '.js', hostedSource);
+    if (hosted)
         write('js/admin/connection.js', 'window.RaineHostedConfig = ' + embed(cfg.supabase) + ';');
     copy(path.join(ROOT, 'public', 'images'), 'images');
     copy(path.join(ROOT, 'public', 'data'), 'data');

@@ -99,5 +99,5 @@
         });
     }
     const previewUrl = src => blobs[src] || (src?.startsWith('data:image/') ? src : RaineWebsite.url(src));
-    window.RaineHostedAdmin = { DIR, blobs, login, logout, session, checkSession, requireSession, list, read, exists, writeText, remove, upload, readSite, writeSite, previewUrl };
+    window.LocalAdmin = window.RaineHostedAdmin = { DIR, blobs, login, logout, session, checkSession, requireSession, list, read, exists, writeText, remove, upload, readSite, writeSite, previewUrl };
 })();
