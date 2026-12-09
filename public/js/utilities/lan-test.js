@@ -18,7 +18,7 @@
     crypto.getRandomValues(packet);
     const batchSize = 64 * packet.length;
     let session;
-    const options = { kind: 'ping', packet: '64', count: '40', transfer: 'speed', size: '16', stress: 'off' };
+    const options = { kind: 'full', packet: '64', count: '40', transfer: 'speed', size: '16', stress: 'off' };
     const groups = [...el('controls').querySelectorAll('[data-option]')];
     const fields = [...el('controls').querySelectorAll('[data-field]')];
     const durations = { off: 'Run the test once.', multiple: 'Run the test a set number of times, with an interval between runs.', on: 'Run continuously until either device stops the test.' };
@@ -196,13 +196,14 @@
             el('controls').hidden = false;
             status('Connected. Either device can start a test.');
         };
+        if (channel.readyState === 'open') channel.onopen();
         channel.onclose = channel.onerror = () => {
             if (session === s) end('Connection lost. Reconnect to pair the devices again.', true);
         };
         channel.onmessage = ({ data }) => {
             if (session !== s) return;
-            if (data instanceof ArrayBuffer) {
-                s.bytes += data.byteLength;
+            if (typeof data !== 'string') {
+                s.bytes += data.byteLength ?? data.size ?? 0;
                 return;
             }
             if (data.startsWith('{')) {
@@ -245,20 +246,25 @@
         pc.onconnectionstatechange = () => {
             if (session === s && pc.connectionState === 'failed') end('Could not connect. Check that both devices can reach each other on this network.', true);
         };
-        pc.onicegatheringstatechange = () => {
-            if (session !== s || pc.iceGatheringState !== 'complete') return;
+        function finishGathering() {
+            if (session !== s || s.descriptionSent || !pc.localDescription) return;
+            s.descriptionSent = true;
             clearTimeout(s.timer);
             const { type, sdp } = pc.localDescription;
             const addresses = [...sdp.matchAll(/^a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ host\b/gmi)]
                 .map(match => match[1]).filter(address => /^[\d.]+$/.test(address) || /^[\da-f:]+$/i.test(address) && address.includes(':'));
             if (addresses.length) showAddresses(addresses);
             else if (window.RaineHostedConfig) el('ip').textContent = ipHint;
-            if (!/^a=candidate:/m.test(sdp)) return end('No local connection candidates were available in this browser.');
+            // A guest can initiate checks against candidates supplied by the host.
+            if (host && !/^a=candidate:/m.test(sdp)) return end('No local connection candidates were available in this browser.');
             if (host) {
                 makeRoom(s, sdp);
             } else if (s.room) {
                 api('answer', { ...s.room, sdp }).then(() => {
-                    if (session === s && channelPending(s)) status('Answer sent. Connecting…');
+                    if (session === s && channelPending(s)) {
+                        status('Answer sent. Connecting…');
+                        deadline(s, 'Pairing codes exchanged, but the devices could not reach each other on this LAN.');
+                    }
                 }).catch(error => { if (session === s) end(error.message); });
                 return;
             }
@@ -269,6 +275,12 @@
             el('out').hidden = false;
             el('in').hidden = !host;
             status(host ? 'Send the offer to the joining device, then paste its answer below.' : 'Send this answer back to the host device.');
+        }
+        pc.onicegatheringstatechange = () => {
+            if (pc.iceGatheringState === 'complete') finishGathering();
+        };
+        pc.onicecandidate = event => {
+            if (event.candidate === null) finishGathering();
         };
         if (host) attach(s, pc.createDataChannel('lan-test'));
         else pc.ondatachannel = event => attach(s, event.channel);
