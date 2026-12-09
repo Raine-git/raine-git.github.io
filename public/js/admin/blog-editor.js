@@ -398,7 +398,7 @@ ${sel}
             slugTouched = true;
             history.replaceState(null, '', `?slug=${slug}`);
             setExisting();
-            RaineWebsite.toast(f.draft.checked ? 'Saved as draft (not published)' : window.RaineHostedAdmin ? 'Article published.' : 'Saved locally.');
+            RaineWebsite.toast(f.draft.checked ? 'Saved as draft (not published)' : window.RaineHostedConfig?.contentRepository ? 'Saved. Publication queued.' : window.RaineHostedAdmin ? 'Article published.' : 'Saved locally.');
         }
         catch (ex) {
             msg(ex);

@@ -3,6 +3,7 @@
   "base": "auto",
   "port": 3000,
   "supabase": {
+    "contentRepository": true,
     "url": "https://ofmzicrapeouhzlltlmv.supabase.co",
     "publishableKey": "sb_publishable_9OYIBT6ubfe7uNcAia6-FA_NeZvybOb",
     "ownerId": "c3cc1846-e301-43ed-9716-c28d09226cb8"

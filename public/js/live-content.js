@@ -10,7 +10,18 @@
         return response.json();
     }
     window.LiveContent = {
-        albums: (slug = null) => read('website_albums', { requested_slug: slug }),
+        async albums(slug = null) {
+            const config = window.RaineHostedConfig;
+            if (!config.contentRepository) return read('website_albums', { requested_slug: slug });
+            const response = await fetch(config.url + '/storage/v1/object/public/published-content/catalog.json', { cache: 'no-store' });
+            if (!response.ok) throw Error('Albums could not be loaded.');
+            const { albums } = await response.json();
+            if (slug) return albums.filter(album => album.slug === slug);
+            return albums.map(({ photos = [], ...album }) => ({
+                ...album, cover: album.cover || photos[0]?.src, count: photos.length,
+                captions: photos.map(photo => photo.caption || '').join(' ')
+            }));
+        },
         escape: value => String(value ?? '').replace(/[&<>"']/g, ch => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[ch])

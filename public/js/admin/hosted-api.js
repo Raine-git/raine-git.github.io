@@ -56,17 +56,34 @@
     function pathFilter(path) {
         return 'eq.' + path;
     }
+    const repoEnabled = window.RaineHostedConfig.contentRepository === true;
+    const repo = (action, path, extra = {}) => request('/functions/v1/content-editor', {
+        method: 'POST', body: JSON.stringify({ action, path, ...extra })
+    });
+    const repoFile = path => repoEnabled && /^content\/(blogs|albums)\//.test(path);
     async function list(type) {
+        if (repoEnabled && ['blogs', 'albums'].includes(type)) return repo('list', DIR[type]);
         const prefix = DIR[type] + '/';
         const rows = await files({ select: 'path,revision', path: 'like.' + prefix + '*', order: 'path.asc' });
         return rows.map(row => ({ path: row.path, name: row.path.slice(prefix.length), sha: row.revision }));
     }
     async function read(path) {
+        if (repoFile(path)) {
+            const file = await repo('read', path);
+            if (/\/admin\/(album|blog)\//.test(location.pathname)) {
+                const images = file.text.match(/\/uploads\/[a-zA-Z0-9_-]+\.(?:jpe?g|png|gif|webp|avif)\b/g) || [];
+                for (const src of new Set(images)) {
+                    if (!blobs[src]) blobs[src] = await repo('asset', 'content' + src);
+                }
+            }
+            return file;
+        }
         const rows = await files({ select: 'content,revision', path: pathFilter(path) });
         if (!rows.length) throw Object.assign(Error('File not found.'), { status: 404 });
         return { text: rows[0].content, sha: rows[0].revision };
     }
     async function exists(path) {
+        if (repoFile(path)) return repo('exists', path);
         return (await files({ select: 'path', path: pathFilter(path) })).length > 0;
     }
     async function change(path, sha, method, body) {
@@ -76,15 +93,23 @@
         if (!rows.length) throw Error('The file changed. Reload the editor before saving again.');
         return rows[0].revision;
     }
-    const writeText = (path, content, sha) => sha
+    const writeText = (path, content, sha) => repoFile(path) ? repo('write', path, { content, sha }) : sha
         ? change(path, sha, 'PATCH', { content })
         : change(path, null, 'POST', { path, content });
-    const remove = (path, sha) => change(path, sha, 'DELETE');
+    const remove = (path, sha) => repoFile(path) ? repo('remove', path, { sha }) : change(path, sha, 'DELETE');
     function upload(file) {
         if (!/^image\/(jpeg|png|gif|webp|avif)$/.test(file.type)) throw Error('Choose a JPEG, PNG, GIF, WebP, or AVIF image.');
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
+            reader.onload = async () => {
+                if (!repoEnabled) return resolve(reader.result);
+                try {
+                    const path = 'content/uploads/' + crypto.randomUUID() + '.' + file.type.slice(6);
+                    const src = await repo('upload', path, { content: reader.result.split(',')[1] });
+                    blobs[src] = reader.result;
+                    resolve(src);
+                } catch (error) { reject(error); }
+            };
             reader.onerror = () => reject(Error('Could not read this image.'));
             reader.readAsDataURL(file);
         });
