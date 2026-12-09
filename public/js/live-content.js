@@ -10,7 +10,6 @@
         return response.json();
     }
     window.LiveContent = {
-        profile: () => read('website_profile', {}),
         albums: (slug = null) => read('website_albums', { requested_slug: slug }),
         escape: value => String(value ?? '').replace(/[&<>"']/g, ch => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'

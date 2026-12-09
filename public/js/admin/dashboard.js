@@ -98,7 +98,7 @@
         loadDevices();
         $('login-view').classList.add('hidden');
         $('dash-view').classList.remove('hidden');
-        $('dash-sub').textContent = window.RaineHostedAdmin ? 'Saved profile changes and published content are visible on refresh. Drafts stay private.' : 'Site management';
+        $('dash-sub').textContent = window.RaineHostedAdmin ? 'Profile edits publish from GitHub. Published articles and albums are visible on refresh.' : 'Site management';
         $('blog-rows').innerHTML = $('album-rows').innerHTML = emptyRow('Loading…');
         try {
             const [blogs, albums] = await Promise.all([LocalAdmin.list('blogs'), LocalAdmin.list('albums')]);

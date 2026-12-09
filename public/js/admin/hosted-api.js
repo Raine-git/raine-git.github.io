@@ -3,7 +3,6 @@
     const key = 'raine-editor:' + url;
     const DIR = { blogs: 'content/blogs', albums: 'content/albums', uploads: 'content/uploads' };
     const blobs = {};
-    let siteRevision;
     function session() {
         const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
         if (saved?.expires > Date.now()) return saved;
@@ -81,14 +80,6 @@
         ? change(path, sha, 'PATCH', { content })
         : change(path, null, 'POST', { path, content });
     const remove = (path, sha) => change(path, sha, 'DELETE');
-    async function readSite() {
-        const row = await read('content/site.json');
-        siteRevision = row.sha;
-        return JSON.parse(row.text);
-    }
-    async function writeSite(site) {
-        siteRevision = await writeText('content/site.json', JSON.stringify(site, null, 2), siteRevision);
-    }
     function upload(file) {
         if (!/^image\/(jpeg|png|gif|webp|avif)$/.test(file.type)) throw Error('Choose a JPEG, PNG, GIF, WebP, or AVIF image.');
         return new Promise((resolve, reject) => {
@@ -108,5 +99,5 @@
         if (after) query.set('device_id', 'gt.' + after);
         return request('/rest/v1/visitor_devices?' + query);
     }
-    window.LocalAdmin = window.RaineHostedAdmin = { listDevices, DIR, blobs, login, logout, session, checkSession, requireSession, list, read, exists, writeText, remove, upload, readSite, writeSite, previewUrl };
+    window.LocalAdmin = window.RaineHostedAdmin = { listDevices, DIR, blobs, login, logout, session, checkSession, requireSession, list, read, exists, writeText, remove, upload, previewUrl };
 })();

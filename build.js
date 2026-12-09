@@ -51,11 +51,25 @@ function build() {
     };
     const vendorDir = path.join(ROOT, 'public/vendor');
     const prefix = html => base ? html.replace(/\b(href|src|action)="\/(?!\/)/g, `$1="${base}/`) : html;
+    const site = C.site();
+    let profileImage = site.about?.profileImage || '/images/profile.jpeg';
+    const localImage = /^\/(images|uploads)\/([^?#]+)$/.exec(profileImage);
+    if (localImage) {
+        const folder = localImage[1] === 'images' ? 'public/images' : 'content/uploads';
+        const root = path.resolve(ROOT, folder);
+        const file = path.resolve(root, localImage[2]);
+        if (file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+            const version = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+            profileImage += '?profile=' + version;
+        }
+    }
+    const profileEditUrl = hosted ? 'https://github.com/' + (process.env.GITHUB_REPOSITORY || 'Raine-git/raine-git.github.io') + '/edit/main/content/site.json' : '/admin/site/';
     function page(rel, name, o = {}) {
         const d = {
             loginLabel: hosted ? 'Email' : 'Username',
             loginType: hosted ? 'email' : 'text',
-            hostedScripts: hosted ? script('admin/connection', hostedModule, 'articles-data', 'live-content', 'about-live') : '',
+            profileEditUrl,
+            hostedScripts: hosted ? script('admin/connection', hostedModule, 'articles-data', 'live-content') : '',
             contentRoute: /^(blogs?|albums?)\//.test(rel),
             siteName: cfg.siteName,
             blogTitle: BLOG_TITLE,
@@ -71,8 +85,8 @@ function build() {
             description: '',
             noindex: '',
             base,
-            profileInitial: ((hosted ? {} : C.site().about || {}).initial || 'RT.'),
-            profileImage: ((hosted ? {} : C.site().about || {}).profileImage || '/images/profile.jpeg'),
+            profileInitial: ((site.about || {}).initial || 'RT.'),
+            profileImage,
             ...o
         };
         d.shapeLoader = d.loadCollection && !d.albumProgress;
@@ -84,7 +98,7 @@ function build() {
             d['pill_' + n] = d.nav === n ? 'is-active' : '', d['nav_' + n] = d.nav === n ? 'text-md-primary font-bold' : '';
         write(rel, prefix(T.render(name, d)));
     }
-    const site = hosted ? {} : C.site(), blogs = hosted ? [] : C.listBlogs(), albums = hosted ? [] : C.listAlbums(), h = site.home || {}, a = site.about || {};
+    const blogs = hosted ? [] : C.listBlogs(), albums = hosted ? [] : C.listAlbums(), h = site.home || {}, a = site.about || {};
     const settingsPage = (rel, name, title, extra = {}) => page(rel, name, {
         pageTitle: title,
         topTitle: title,
@@ -103,7 +117,7 @@ function build() {
         heroTitle: h.title,
         heroText: h.text,
         initial: a.initial || 'RT.',
-        profileImage: a.profileImage || '/images/profile.jpeg',
+        profileImage,
         blogsCardTitle: (h.blogsCard || {}).title,
         blogsCardText: (h.blogsCard || {}).text,
         albumsCardTitle: (h.albumsCard || {}).title,
@@ -134,7 +148,7 @@ function build() {
         topTitle: BLOG_TITLE,
         nav: 'blogs',
         isMain: 'true',
-        count: comp.plural(blogs.length, 'Article'),
+        count: hosted ? '' : comp.plural(blogs.length, 'Article'),
         tagButtons: hosted ? '<button type="button" data-blog-value="">All tags</button>' : tagButtons,
         calendarId: 'blog-calendar',
         list: hosted ? '' : blogDetails.map(blog => comp.blogCard(blog)).join('') || comp.empty('article', 'No posts yet.'),
@@ -173,7 +187,7 @@ function build() {
         topTitle: 'Photo Albums',
         nav: 'albums',
         isMain: 'true',
-        list: albums.map(comp.albumCard).join('') || comp.empty('photo_library', 'No albums yet.'),
+        list: hosted ? '' : albums.map(comp.albumCard).join('') || comp.empty('photo_library', 'No albums yet.'),
         fab: comp.adminFab('/admin/album/', 'add', 'New album'),
         loadCollection: true,
         scripts: script(...(hosted ? ['albums-live'] : []), 'collection-loading')
@@ -210,7 +224,7 @@ function build() {
         nav: 'about',
         isMain: 'true',
         initial: a.initial || 'J',
-        profileImage: a.profileImage || '/images/profile.jpeg',
+        profileImage,
         name: a.name || 'Raine T.',
         subtitle: a.subtitle,
         bio: a.bio,
@@ -306,13 +320,13 @@ function build() {
         topTitle: 'Album editor',
         scripts: script('raine-website-content', ...adminApi, 'cropper', 'admin/album-editor')
     });
-    page('admin/site/index.html', 'admin-site-edit', {
+    page('admin/site/index.html', hosted ? 'admin-site-repository' : 'admin-site-edit', {
         ...adm,
         nav: '',
         backHref: '/admin/',
         pageTitle: 'About & contact editor',
         topTitle: 'About & contact editor',
-        scripts: script(...adminApi, 'admin/site-editor')
+        scripts: hosted ? '' : script(...adminApi, 'admin/site-editor')
     });
     page('404.html', '404', { pageTitle: 'Not found', topTitle: 'Not found', backHref: '/' });
     const index = [
@@ -368,7 +382,7 @@ function build() {
             k: 'Page',
             t: 'About & Contact',
             s: a.subtitle || '',
-            x: (a.bio || '') + ' ' + (site.contact || {}).email,
+            x: (a.name || '') + ' ' + (a.bio || '') + ' ' + (site.contact || {}).email,
             u: '/about/',
             i: 'person'
         },

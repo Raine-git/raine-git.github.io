@@ -41,6 +41,22 @@ self.addEventListener('fetch', event => {
         event.respondWith(self.navigator.onLine === false ? fallback() : fetch(request, { cache: 'no-store' }).catch(fallback));
         return;
     }
+    if (!page && url.searchParams.has('profile') && /^(images|uploads)\//.test(route)) {
+        event.respondWith((async () => {
+            const cache = await caches.open(cacheName);
+            const saved = await cache.match(request);
+            if (saved) return saved;
+            try {
+                const response = await fetch(request);
+                if (response.ok) event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+                return response;
+            } catch {
+                url.search = '';
+                return await cache.match(url.href) || Response.error();
+            }
+        })());
+        return;
+    }
     url.search = '';
     if (page) url.pathname = url.pathname.replace(/\/index\.html$/, '/');
     if (page && !shell.has(url.href) && shell.has(url.href + '/')) url.pathname += '/';
@@ -48,14 +64,14 @@ self.addEventListener('fetch', event => {
     if (!page && !bundled) return;
     event.respondWith((async () => {
         const cache = await caches.open(cacheName);
-        if (page && url.href === new URL('utilities/', scope).href && self.navigator.onLine !== false) {
+        if (page && self.navigator.onLine !== false) {
             try {
                 const response = await fetch(request, { cache: 'no-cache' });
                 if (response.ok) {
                     event.waitUntil(cache.put(url.href, response.clone()).catch(() => {}));
-                    return response;
                 }
-            } catch { /* The cached directory is available offline. */ }
+                return response;
+            } catch { /* Fall back to the saved page when offline. */ }
         }
         if (bundled) {
             const saved = await cache.match(url.href);

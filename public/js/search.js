@@ -37,18 +37,13 @@
             const pages = await r.json();
             index = pages;
             if (window.loadPublicArticles) {
-                const [posts, albums, profile] = await Promise.all([
+                const [posts, albums] = await Promise.all([
                     loadPublicArticles().catch(() => []),
-                    LiveContent.albums().catch(() => []),
-                    LiveContent.profile().catch(() => null)
+                    LiveContent.albums().catch(() => [])
                 ]);
                 for (const page of pages) {
                     if (page.u === '/blogs/') page.s = posts.length + ' articles';
                     if (page.u === '/albums/') page.s = albums.length + ' albums';
-                    if (page.u === '/about/' && profile) {
-                        page.s = profile.about?.subtitle || '';
-                        page.x = [profile.about?.name, profile.about?.bio, profile.contact?.email].filter(Boolean).join(' ');
-                    }
                 }
                 const categories = [...new Set(posts.map(post => post.category).filter(Boolean))];
                 index = pages.concat(albums.map(album => ({
