@@ -1,0 +1,34 @@
+<section class="space-y-6">
+  <div class="space-y-2">
+    <p class="m3-section">Vision &amp; motion</p>
+    <div class="m3-group">
+      <label id="high-contrast" class="m3-item cursor-pointer">
+        <span class="flex-1 min-w-0"><span class="m3-title">Outline items (experimental)</span><span class="m3-sub">Add a black or white background around items to increase the contrast</span></span>
+        <input type="checkbox" role="switch" data-pref="highContrast" class="md-switch" aria-label="High contrast" />
+      </label>
+      <label id="bold-text" class="m3-item cursor-pointer">
+        <span class="flex-1 min-w-0"><span class="m3-title">Extra bold font</span><span class="m3-sub">Increase font weight across the site while keeping the same typographic hierarchy</span></span>
+        <input type="checkbox" role="switch" data-pref="boldText" class="md-switch" aria-label="Extra bold font" />
+      </label>
+      <label id="reduce-motion" class="m3-item cursor-pointer">
+        <span class="flex-1 min-w-0"><span class="m3-title">Reduce motion</span><span class="m3-sub">Reduce movement on screen</span></span>
+        <input type="checkbox" role="switch" data-pref="reduceMotion" class="md-switch" aria-label="Reduce motion" />
+      </label>
+      <label id="reduce-transparency" class="m3-item cursor-pointer">
+        <span class="flex-1 min-w-0"><span class="m3-title">Reduce transparency</span><span class="m3-sub">Reduce transparent effects on screen</span></span>
+        <input type="checkbox" role="switch" data-pref="reduceTransparency" class="md-switch" aria-label="Reduce transparency" />
+      </label>
+    </div>
+  </div>
+
+  {{> partials/motion-settings}}
+
+  <div class="m3-settings-separated">
+    <div class="m3-group">
+      <label id="match-device" class="m3-item cursor-pointer">
+        <span class="flex-1 min-w-0"><span class="m3-title">Sync with device settings</span><span class="m3-sub"><span id="device-report">Checking device preferences...</span></span></span>
+        <input type="checkbox" role="switch" data-pref="matchDevice" class="md-switch" aria-label="Sync with device settings" />
+      </label>
+    </div>
+  </div>
+</section>

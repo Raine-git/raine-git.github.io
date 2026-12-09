@@ -1,0 +1,148 @@
+<section id="markdown-utility" class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div><h2 class="text-2xl font-extrabold tracking-tight">Markdown Studio (BETA)</h2><p class="text-sm text-md-on-surface-variant mt-1">Preview and export Markdown</p></div>
+    <div class="m3-split-button" data-export-split="markdown">
+      <button id="md-export-main" type="button" class="m3-split-main"><span class="material-symbols-rounded" data-export-icon>picture_as_pdf</span><span data-export-label>Export as PDF</span></button>
+      <button
+        id="md-export-menu"
+        type="button"
+        class="m3-split-trailing"
+        aria-label="Choose export format"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      ><span class="material-symbols-rounded">arrow_drop_down</span></button>
+      <div id="md-export-options" class="m3-split-menu" role="menu" hidden>
+        <button type="button" role="menuitemradio" aria-checked="true" data-export-type="pdf"><span class="material-symbols-rounded">picture_as_pdf</span><span>PDF</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-export-type="html"><span class="material-symbols-rounded">html</span><span>HTML</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-export-type="image"><span class="material-symbols-rounded">image</span><span>Image</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="m3-card p-4 sm:p-5 space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-end">
+      <div id="md-body-font-control" class="md-font-control">
+        <label class="md3-field"><span class="md3-field-label">Body font</span><select id="md-body-font" class="field">
+          <option value="google">Google Sans Flex</option><option value="roboto">Roboto</option><option value="figtree">Figtree</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="custom">Custom system font…</option>
+        </select></label>
+        <label id="md-body-custom-wrap" class="md3-field hidden"><span class="md3-field-label">System font name</span><input id="md-body-custom" class="field" autocomplete="off" placeholder="e.g. Avenir Next" /></label>
+      </div>
+      <div id="md-heading-font-control" class="md-font-control">
+        <label class="md3-field"><span class="md3-field-label">Heading font</span><select id="md-heading-font" class="field">
+          <option value="google">Google Sans Flex</option><option value="roboto">Roboto</option><option value="figtree">Figtree</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="custom">Custom system font…</option>
+        </select></label>
+        <label id="md-heading-custom-wrap" class="md3-field hidden"><span class="md3-field-label">System font name</span><input id="md-heading-custom" class="field" autocomplete="off" placeholder="e.g. Charter" /></label>
+      </div>
+      <label class="md3-field"><span class="md3-field-label">Text size (pt)</span><select id="md-size" class="field" aria-label="Text size in points"></select></label>
+    </div>
+    <p id="md-custom-fonts" class="hidden text-xs text-md-on-surface-variant">Custom fonts must already be installed on this device. Type the font family name exactly as your operating system reports it.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+      <div class="utility-color-field"><label for="md-text" class="utility-label">Text colour</label><div class="utility-color-control"><input id="md-text" type="color" value="#1d1b20" class="utility-color" aria-label="Choose text colour" /><input
+        type="text"
+        class="utility-hex-input"
+        data-color-hex="md-text"
+        value="#1D1B20"
+        maxlength="7"
+        inputmode="text"
+        spellcheck="false"
+        aria-label="Text colour hex code"
+      /></div></div>
+      <div class="utility-color-field"><label for="md-bg" class="utility-label">Background</label><div class="utility-color-control"><input id="md-bg" type="color" value="#fff8f2" class="utility-color" aria-label="Choose background colour" /><input
+        type="text"
+        class="utility-hex-input"
+        data-color-hex="md-bg"
+        value="#FFF8F2"
+        maxlength="7"
+        inputmode="text"
+        spellcheck="false"
+        aria-label="Background hex code"
+      /></div></div>
+      <div class="utility-color-field"><label for="md-accent" class="utility-label">Accent</label><div class="utility-color-control"><input id="md-accent" type="color" value="#8a4f00" class="utility-color" aria-label="Choose accent colour" /><input
+        type="text"
+        class="utility-hex-input"
+        data-color-hex="md-accent"
+        value="#8A4F00"
+        maxlength="7"
+        inputmode="text"
+        spellcheck="false"
+        aria-label="Accent hex code"
+      /></div></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <button id="md-cover-upload" type="button" class="utility-action"><span class="material-symbols-rounded">add_photo_alternate</span><span>Choose cover image</span></button>
+      <button id="md-cover-clear" type="button" class="utility-action hidden"><span class="material-symbols-rounded">image_not_supported</span><span>Remove cover</span></button>
+      <span id="md-cover-name" class="text-xs text-md-on-surface-variant">No cover image</span>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div id="md-toolbar" class="utility-toolbar" role="toolbar" aria-label="Markdown formatting">
+      <button data-md="bold" title="Bold"><span class="material-symbols-rounded">format_bold</span></button>
+      <button data-md="italic" title="Italic"><span class="material-symbols-rounded">format_italic</span></button>
+      <button data-md="strike" title="Strikethrough"><span class="material-symbols-rounded">format_strikethrough</span></button>
+      <button data-md="highlight" title="Highlight"><span class="material-symbols-rounded">ink_highlighter</span></button>
+      <button data-md="title" title="Title" aria-label="Title"><span class="material-symbols-rounded">title</span></button>
+      <button data-md="h1" title="Heading 1" aria-label="Heading 1"><span class="md-format-label">H1</span></button>
+      <button data-md="h2" title="Heading 2" aria-label="Heading 2"><span class="md-format-label">H2</span></button>
+      <button data-md="h3" title="Heading 3" aria-label="Heading 3"><span class="md-format-label">H3</span></button>
+      <button data-md="quote" title="Quote"><span class="material-symbols-rounded">format_quote</span></button>
+      <button data-md="ul" title="Bulleted list"><span class="material-symbols-rounded">format_list_bulleted</span></button>
+      <button data-md="ol" title="Numbered list"><span class="material-symbols-rounded">format_list_numbered</span></button>
+      <button data-md="task" title="Task list"><span class="material-symbols-rounded">checklist</span></button>
+      <button data-md="link" title="Link"><span class="material-symbols-rounded">link</span></button>
+      <button data-md="image" title="Upload inline image"><span class="material-symbols-rounded">image</span></button>
+      <button data-md="code" title="Inline code"><span class="material-symbols-rounded">code</span></button>
+      <button data-md="codeblock" title="Code block"><span class="material-symbols-rounded">data_object</span></button>
+      <button data-md="table" title="Table"><span class="material-symbols-rounded">table</span></button>
+      <button data-md="hr" title="Divider" aria-label="Divider"><span class="material-symbols-rounded">horizontal_rule</span></button>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="m3-connected editor-mode-group" role="group" aria-label="Editor mode">
+        <button type="button" data-editor-mode="markdown" class="is-selected" aria-pressed="true">Markdown</button>
+        <button type="button" data-editor-mode="visual" aria-pressed="false">Visual</button>
+      </div>
+      <button id="md-import" type="button" class="utility-action"><span class="material-symbols-rounded">upload_file</span> Import .md</button>
+      <button id="md-clear" type="button" class="utility-action"><span class="material-symbols-rounded">delete_sweep</span> Clear</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div id="md-write-shell">
+      <label id="md-markdown-pane" class="md3-field block"><span class="md3-field-label">Markdown</span><textarea id="md-editor" class="field font-mono text-sm leading-relaxed min-h-[34rem] resize-y" spellcheck="true" placeholder="# Start writing\n\nMarkdown preview appears on the right."></textarea></label>
+      <div id="md-visual-pane" class="hidden md3-field visual-editor-field"><span class="md3-field-label">Visual editor</span><div
+        id="md-visual-editor"
+        class="field visual-editor min-h-[34rem]"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        spellcheck="true"
+      ></div></div>
+    </div>
+    <div id="md-preview-shell" class="markdown-preview-window rounded-3xl">
+      <article id="md-preview" class="md-prose utility-preview p-6 sm:p-8"></article>
+    </div>
+  </div>
+
+  <input id="md-import-file" type="file" accept=".md,text/markdown" class="hidden" />
+  <input id="md-inline-image-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" class="hidden" />
+  <input id="md-cover-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" class="hidden" />
+
+  <div
+    id="md-image-export-dialog"
+    class="raine-website-dialog-scrim"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="md-image-export-title"
+  >
+    <section class="raine-website-dialog-surface md-image-export-surface">
+      <span class="material-symbols-rounded raine-website-dialog-symbol">image</span>
+      <h2 id="md-image-export-title">Export image</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <label class="md3-field"><span class="md3-field-label">Image type</span><select id="md-image-type" class="field"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
+        <label class="md3-field"><span class="md3-field-label">Resolution</span><select id="md-image-resolution" class="field"><option value="1">Standard · 900 px</option><option value="2" selected>High · 1800 px</option><option value="3">Very high · 2700 px</option></select></label>
+      </div>
+      <div class="raine-website-dialog-actions"><button type="button" id="md-image-cancel">Cancel</button><button type="button" id="md-image-confirm" data-dialog-confirm>Export image</button></div>
+    </section>
+  </div>
+</section>

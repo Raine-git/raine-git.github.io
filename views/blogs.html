@@ -1,0 +1,98 @@
+<section class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-3xl font-extrabold tracking-tight">{{blogTitle}}</h1>
+    <div class="flex flex-wrap items-center gap-3">
+      <span id="blog-count" aria-live="polite" class="text-xs px-3 py-1 rounded-full bg-md-surface-container-high text-md-on-surface-variant">{{count}}</span>
+      {{#if tagButtons}}
+      <button type="button" id="blog-filters-open" class="utility-action" aria-haspopup="dialog" aria-controls="blog-filters">
+        <span class="material-symbols-rounded" aria-hidden="true">tune</span>Sort and filter
+      </button>
+      {{/if}}
+    </div>
+  </div>
+  {{#if tagButtons}}
+  <div class="blog-filter-toolbar">
+    <div class="blog-filter-tags">
+      <p class="blog-filter-label" id="blog-tags-label">Tags</p>
+      <div class="m3-connected blog-category-filter" role="group" aria-labelledby="blog-tags-label" data-blog-filter="tag">
+        {{{tagButtons}}}
+      </div>
+    </div>
+    <div class="blog-filter-content">
+      <p class="blog-filter-label" id="blog-content-label">Content</p>
+      {{> partials/blog-content-buttons}}
+    </div>
+  </div>
+  <dialog id="blog-filters" class="blog-filters" aria-labelledby="blog-filters-title">
+    <div class="raine-website-dialog-surface blog-filters-surface">
+      <span class="material-symbols-rounded raine-website-dialog-symbol" aria-hidden="true">tune</span>
+    <h2 id="blog-filters-title">Sort and filter</h2>
+      <div class="space-y-4">
+        <div>
+          <p class="blog-filter-label" id="blog-popup-tags-label">Tags</p>
+          <div class="m3-connected blog-category-filter" role="group" aria-labelledby="blog-popup-tags-label" data-blog-filter="tag">
+            {{{tagButtons}}}
+          </div>
+        </div>
+        <div>
+          <p class="blog-filter-label" id="blog-popup-content-label">Content</p>
+          {{> partials/blog-content-buttons}}
+        </div>
+        <div>
+          <p class="blog-filter-label" id="blog-length-label">Read length</p>
+          <div class="m3-connected blog-category-filter" role="group" aria-labelledby="blog-length-label" aria-describedby="blog-length-ranges" data-blog-filter="length">
+            <button type="button" class="is-selected" data-blog-value="" aria-pressed="true">Any</button>
+            <button type="button" data-blog-value="short" aria-pressed="false">Short</button>
+            <button type="button" data-blog-value="medium" aria-pressed="false">Medium</button>
+            <button type="button" data-blog-value="long" aria-pressed="false">Long</button>
+            <button type="button" data-blog-value="rant" aria-pressed="false">RANT</button>
+          </div>
+          <p class="blog-length-ranges" id="blog-length-ranges">Short up to 5 min · Medium 6–15 min · Long 16–30 min · RANT over 30 min</p>
+        </div>
+        <div>
+          <p class="blog-filter-label" id="blog-order-label">Sort by date posted</p>
+          <div class="m3-connected blog-category-filter" role="group" aria-labelledby="blog-order-label" data-blog-filter="order">
+            <button type="button" class="is-selected" data-blog-value="newest" aria-pressed="true">Newest first</button>
+            <button type="button" data-blog-value="oldest" aria-pressed="false">Oldest first</button>
+          </div>
+        </div>
+        <div>
+          <p class="blog-filter-label" id="blog-date-mode-label">Filter by date posted</p>
+          <div class="m3-connected blog-category-filter" role="group" aria-labelledby="blog-date-mode-label" data-blog-filter="dateMode">
+            <button type="button" class="is-selected" data-blog-value="" aria-pressed="true">Any date</button>
+            <button type="button" data-blog-value="between" aria-pressed="false">Between</button>
+            <button type="button" data-blog-value="before" aria-pressed="false">Before</button>
+            <button type="button" data-blog-value="after" aria-pressed="false">After</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+        <div class="md3-field" id="blog-start-field" hidden>
+          <span class="md3-field-label" id="blog-start-label">Date</span>
+          <button class="tz-picker-trigger" type="button" data-blog-date="start" aria-labelledby="blog-start-label blog-start-value" aria-haspopup="dialog" aria-expanded="false" aria-controls="blog-calendar">
+            <span id="blog-start-value" data-date-label>Select date</span><span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+          </button>
+        </div>
+        <div class="md3-field" id="blog-end-field" hidden>
+          <span class="md3-field-label" id="blog-end-label">End date</span>
+          <button class="tz-picker-trigger" type="button" data-blog-date="end" aria-labelledby="blog-end-label blog-end-value" aria-haspopup="dialog" aria-expanded="false" aria-controls="blog-calendar">
+            <span id="blog-end-value" data-date-label>Select date</span><span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+          </button>
+        </div>
+        <p class="text-sm sm:col-span-2" id="blog-date-error" role="status" hidden>Choose an end date on or after the start date.</p>
+      </div>
+      <form method="dialog" class="raine-website-dialog-actions">
+        <button type="button" id="blog-reset" class="raine-website-danger">Clear filters</button>
+        <button type="submit" data-dialog-confirm>Done</button>
+      </form>
+    </div>
+    {{> partials/calendar}}
+  </dialog>
+  {{/if}}
+  <div class="collection-results">
+    {{> partials/collection-loader}}
+    <div id="blog-list" class="collection-items space-y-4">{{{list}}}</div>
+    <p id="blog-filter-empty" class="collection-items hidden p-8 m3-card text-center text-sm text-md-on-surface-variant">No posts match these filters.</p>
+  </div>
+</section>
+{{{fab}}}

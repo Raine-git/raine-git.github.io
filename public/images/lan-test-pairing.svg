@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="180" viewBox="0 0 460 180">
+<title>Enter pairing code</title>
+<rect width="460" height="180" rx="18" fill="#2b2930"/>
+<g font-family="system-ui, sans-serif" fill="#eee9f5">
+<text x="20" y="35" font-size="16" font-weight="600">Enter pairing code</text>
+<rect x="20" y="53" width="46" height="48" rx="10" fill="#17151b" stroke="#aaa3b1"/>
+<rect x="73" y="53" width="46" height="48" rx="10" fill="#17151b" stroke="#aaa3b1"/>
+<rect x="126" y="53" width="46" height="48" rx="10" fill="#17151b" stroke="#aaa3b1"/>
+<rect x="179" y="53" width="46" height="48" rx="10" fill="#17151b" stroke="#aaa3b1"/>
+<rect x="232" y="53" width="46" height="48" rx="10" fill="#17151b" stroke="#aaa3b1"/>
+<rect x="285" y="53" width="46" height="48" rx="10" fill="#17151b" stroke="#aaa3b1"/>
+<rect x="20" y="121" width="151" height="40" rx="20" fill="#503986"/>
+<text x="95.5" y="146" text-anchor="middle" font-size="14" font-weight="600">Use manual offer</text>
+<rect x="179" y="121" width="94" height="40" rx="20" fill="#503986"/>
+<text x="226.0" y="146" text-anchor="middle" font-size="14" font-weight="600">Connect</text>
+</g>
+</svg>

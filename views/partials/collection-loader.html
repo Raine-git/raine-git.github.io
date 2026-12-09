@@ -1,0 +1,29 @@
+<div class="collection-loader">
+  <span role="status" class="sr-only">Loading content</span>
+  {{#if albumProgress}}
+  <span class="collection-progress-display">Loading · <span class="collection-progress-label">0%</span></span>
+  <progress class="sr-only" aria-label="Content loading progress"></progress>
+  {{/if}}
+  {{#if shapeLoader}}
+  <span class="loading-shape" aria-hidden="true"></span>
+  <script type="module" async src="/js/loading-shape.js"></script>
+  {{/if}}
+  {{#if albumProgress}}
+  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <circle class="loading-track" cx="24" cy="24" r="17" pathLength="100" transform="rotate(-90 24 24)" />
+    <defs>
+      <mask id="loading-wave-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+        <circle class="loading-wave-window" cx="24" cy="24" r="17" pathLength="100"
+          fill="none" stroke="white" stroke-width="12" stroke-linecap="butt" transform="rotate(-90 24 24)" />
+      </mask>
+    </defs>
+    <g mask="url(#loading-wave-mask)">
+      <path class="loading-wave" pathLength="100" d="M24 7 C26.23 5.48 29.03 6.04 30.51 8.29 C31.98 10.55 33.37 11.48 36.02 11.98 C38.67 12.48 40.26 14.86 39.71 17.49 C39.15 20.13 39.48 21.77 41 24 C42.52 26.23 41.96 29.03 39.71 30.51 C37.45 31.98 36.52 33.37 36.02 36.02 C35.52 38.67 33.14 40.26 30.51 39.71 C27.87 39.15 26.23 39.48 24 41 C21.77 42.52 18.97 41.96 17.49 39.71 C16.02 37.45 14.63 36.52 11.98 36.02 C9.33 35.52 7.74 33.14 8.29 30.51 C8.85 27.87 8.52 26.23 7 24 C5.48 21.77 6.04 18.97 8.29 17.49 C10.55 16.02 11.48 14.63 11.98 11.98 C12.48 9.33 14.86 7.74 17.49 8.29 C20.13 8.85 21.77 8.52 24 7" />
+    </g>
+  </svg>
+  <div class="collection-slow-message">
+    <p>Connection seems to be slow, but you can show the content grid now. Note that some content might not be loaded yet, so you may just see a placeholder.</p>
+    <button type="button" class="utility-action" data-reveal-collection>Load content grid anyway</button>
+  </div>
+  {{/if}}
+</div>

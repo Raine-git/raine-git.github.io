@@ -1,0 +1,103 @@
+<section class="space-y-5" id="blog-editor">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="heading" class="text-2xl font-extrabold tracking-tight">New post</h2>
+    <div class="flex items-center gap-2">
+      <a
+        id="view-link"
+        href="#"
+        target="_blank"
+        class="hidden px-4 py-2 rounded-full bg-md-primary-container hover:bg-md-primary-container text-sm font-semibold items-center gap-1.5 text-md-on-primary-container"
+      ><span class="material-symbols-rounded text-lg">visibility</span> View</a>
+      <button
+        id="delete-btn"
+        type="button"
+        class="hidden px-4 py-2 rounded-full bg-md-error-container text-md-on-error-container text-sm font-semibold items-center gap-1.5"
+      ><span class="material-symbols-rounded text-lg">delete</span> Delete</button>
+      <button
+        id="save-btn"
+        type="button"
+        class="px-6 py-2.5 rounded-full bg-md-primary text-md-on-primary text-sm font-semibold flex items-center gap-1.5"
+      ><span class="material-symbols-rounded text-lg">save</span> Save</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 m3-card bg-md-surface-container-high">
+    <label class="md3-field block  md:col-span-2"><span class="md3-field-label">Title</span><input id="f-title" autocomplete="off" class="field" placeholder="My new post" /></label>
+    <label class="md3-field block"><span class="md3-field-label">URL slug</span><input id="f-slug" autocomplete="off" class="field font-mono" placeholder="my-new-post" /></label>
+    <label class="md3-field block"><span class="md3-field-label">Date</span><input id="f-date" type="date" class="field" /></label>
+    <label class="md3-field block"><span class="md3-field-label">Category</span><input id="f-category" autocomplete="off" class="field" placeholder="Web Dev" /></label>
+    <label class="md3-field block"><span class="md3-field-label">Tags (comma-separated)</span><input id="f-tags" autocomplete="off" class="field" placeholder="Photography, travel" /></label>
+    <div>
+      <div class="flex gap-2"><label class="md3-field flex-1"><span class="md3-field-label">Cover image URL</span><input id="f-cover" autocomplete="off" class="field" placeholder="https://…" /></label>
+        <button
+          id="cover-upload"
+          type="button"
+          class="shrink-0 w-14 h-14 rounded-full bg-md-primary-container hover:bg-md-primary-container flex items-center justify-center text-md-on-primary-container"
+          title="Upload cover"
+          aria-label="Upload cover"
+        ><span class="material-symbols-rounded">upload</span></button>
+        <button
+          id="cover-crop"
+          type="button"
+          class="shrink-0 w-14 h-14 rounded-full bg-md-secondary-container flex items-center justify-center text-md-on-secondary-container"
+          title="Crop current cover"
+          aria-label="Crop current cover"
+        ><span class="material-symbols-rounded">crop</span></button></div></div>
+    <label class="md3-field block  md:col-span-2"><span class="md3-field-label">Excerpt (shown on the blog list)</span><textarea id="f-excerpt" autocomplete="off" rows="2" class="field resize-y"></textarea></label>
+    <label class="flex items-center justify-between gap-4 md:col-span-2 cursor-pointer"><span><span class="block text-sm font-bold">Draft</span><span class="block text-xs text-md-on-surface-variant">Drafts are saved locally but not published</span></span><input id="f-draft" type="checkbox" role="switch" class="md-switch" /></label>
+  </div>
+
+  <div class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div
+        id="toolbar"
+        class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-md-surface-container-high"
+        role="toolbar"
+        aria-label="Formatting"
+      >
+        <button type="button" data-md="bold" title="Bold (Ctrl+B)" aria-label="Bold"><span class="material-symbols-rounded">format_bold</span></button>
+        <button type="button" data-md="italic" title="Italic (Ctrl+I)" aria-label="Italic"><span class="material-symbols-rounded">format_italic</span></button>
+        <button type="button" data-md="strike" title="Strikethrough" aria-label="Strikethrough"><span class="material-symbols-rounded">format_strikethrough</span></button>
+        <button type="button" data-md="title" title="Title" aria-label="Title"><span class="material-symbols-rounded">title</span></button>
+        <button type="button" data-md="h1" title="Heading 1" aria-label="Heading 1"><span class="md-format-label">H1</span></button>
+        <button type="button" data-md="h2" title="Heading 2" aria-label="Heading 2"><span class="md-format-label">H2</span></button>
+        <button type="button" data-md="h3" title="Heading 3" aria-label="Heading 3"><span class="md-format-label">H3</span></button>
+        <button type="button" data-md="quote" title="Quote" aria-label="Quote"><span class="material-symbols-rounded">format_quote</span></button>
+        <button type="button" data-md="code" title="Inline code" aria-label="Inline code"><span class="material-symbols-rounded">code</span></button>
+        <button type="button" data-md="codeblock" title="Code block" aria-label="Code block"><span class="material-symbols-rounded">data_object</span></button>
+        <button type="button" data-md="ul" title="Bulleted list" aria-label="Bulleted list"><span class="material-symbols-rounded">format_list_bulleted</span></button>
+        <button type="button" data-md="ol" title="Numbered list" aria-label="Numbered list"><span class="material-symbols-rounded">format_list_numbered</span></button>
+        <button type="button" data-md="task" title="Checklist" aria-label="Checklist"><span class="material-symbols-rounded">checklist</span></button>
+        <button type="button" data-md="link" title="Link (Ctrl+K)" aria-label="Link"><span class="material-symbols-rounded">link</span></button>
+        <button type="button" data-md="image" title="Upload image" aria-label="Upload image"><span class="material-symbols-rounded">image</span></button>
+        <button type="button" data-md="table" title="Table" aria-label="Table"><span class="material-symbols-rounded">table</span></button>
+        <button type="button" data-md="hr" title="Divider" aria-label="Divider"><span class="material-symbols-rounded">horizontal_rule</span></button>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="m3-connected editor-mode-group" role="group" aria-label="Editing mode">
+          <button type="button" data-blog-editor-mode="markdown" class="is-selected" aria-pressed="true">Markdown</button>
+          <button type="button" data-blog-editor-mode="visual" aria-pressed="false">Visual</button>
+        </div>
+        <div class="m3-connected flex lg:hidden rounded-full bg-md-surface-container-high p-1" role="group" aria-label="Editor view">
+        <button type="button" data-pane="write" class="pane-choice px-4 py-1.5 rounded-full text-sm font-semibold">Write</button>
+        <button type="button" data-pane="preview" class="pane-choice px-4 py-1.5 rounded-full text-sm font-semibold">Preview</button>
+      </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div id="blog-write-shell">
+        <label id="blog-markdown-pane" class="md3-field block"><span class="md3-field-label">Markdown</span><textarea id="f-body" autocomplete="off" spellcheck="true" placeholder="Write here… drop or paste images to upload them." class="field font-mono text-sm leading-relaxed min-h-[28rem] resize-y"></textarea></label>
+        <div id="blog-visual-pane" class="hidden md3-field visual-editor-field"><span class="md3-field-label">Visual editor</span><div
+          id="blog-visual-editor"
+          class="field visual-editor min-h-[28rem]"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          spellcheck="true"
+        ></div></div>
+      </div>
+      <div id="preview-pane" class="m3-card bg-md-surface-container-high p-6 min-h-[28rem] overflow-auto"><div id="preview" class="md-prose"></div></div>
+    </div>
+  </div>
+  <input id="file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" class="hidden" />
+</section>

@@ -1,0 +1,46 @@
+<section id="login-view" class="hidden admin-lock-screen">
+  <div class="admin-lock-icon" aria-hidden="true"><span class="material-symbols-rounded">lock</span></div>
+  <div class="admin-lock-copy">
+    <h2>Enter special access credentials</h2>
+    <p>Your credentials verify that it’s you</p>
+  </div>
+  <form id="login-form" class="admin-lock-form" autocomplete="off">
+    <label class="admin-outline-field">
+      <span>Username</span>
+      <input id="login-user" autocomplete="username" required />
+    </label>
+    <label class="admin-outline-field">
+      <span>Password</span>
+      <input id="login-pass" type="password" autocomplete="current-password" required />
+    </label>
+    <p id="login-error" class="text-sm text-md-error min-h-[1.25rem]" role="alert"></p>
+    <button type="submit" class="admin-unlock-button"><span class="material-symbols-rounded">lock_open</span> Continue</button>
+  </form>
+</section>
+
+<section id="dash-view" class="hidden space-y-8">
+  <div class="flex items-center justify-between gap-3">
+    <div><h2 class="text-3xl font-extrabold tracking-tight">Dashboard</h2><p id="dash-sub" class="text-sm text-md-on-surface-variant"></p></div>
+    <button
+      id="logout-btn"
+      type="button"
+      class="px-4 py-2 rounded-full bg-md-primary-container hover:bg-md-primary-container text-sm font-semibold flex items-center gap-1.5 text-md-on-primary-container"
+    ><span class="material-symbols-rounded text-lg">logout</span> Sign out</button>
+  </div>
+
+  <div class="m3-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div><h3 class="text-xl font-extrabold tracking-tight">About & contact</h3><p class="text-sm text-md-on-surface-variant mt-1">Profile picture, name, bio, home About card, social networks, and contact shortcuts.</p></div>
+    <a href="/admin/site/" class="utility-action justify-center"><span class="material-symbols-rounded">manage_accounts</span>Edit site profile</a>
+  </div>
+
+  <div class="space-y-3">
+    <div class="flex items-center justify-between"><h3 class="text-xl font-extrabold tracking-tight">Blog posts</h3>
+      <a href="/admin/blog/" class="px-5 py-2.5 rounded-full bg-md-primary text-md-on-primary text-sm font-semibold flex items-center gap-1.5"><span class="material-symbols-rounded text-lg">add</span> New post</a></div>
+    <div id="blog-rows" class="m3-group"></div>
+  </div>
+  <div class="space-y-3">
+    <div class="flex items-center justify-between"><h3 class="text-xl font-extrabold tracking-tight">Photo albums</h3>
+      <a href="/admin/album/" class="px-5 py-2.5 rounded-full bg-md-primary text-md-on-primary text-sm font-semibold flex items-center gap-1.5"><span class="material-symbols-rounded text-lg">add</span> New album</a></div>
+    <div id="album-rows" class="m3-group"></div>
+  </div>
+</section>

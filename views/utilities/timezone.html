@@ -1,0 +1,78 @@
+<section id="timezone-utility" class="space-y-6">
+  <div><h2 class="text-2xl font-extrabold tracking-tight">Time Zone Converter</h2><p class="text-sm text-md-on-surface-variant mt-1">Compare one time across different time zones</p></div>
+
+  <div class="utility-section-card m3-card p-5 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="utility-card-heading"><div><p class="utility-card-eyebrow">Reference time</p></div></div>
+      <div class="m3-connected tz-format-group" role="group" aria-label="Time format">
+        <button type="button" data-time-format="12" class="is-selected" aria-pressed="true">12 hour</button>
+        <button type="button" data-time-format="24" aria-pressed="false">24 hour</button>
+      </div>
+    </div>
+    <div class="tz-reference-grid">
+      <div class="md3-field">
+        <span class="md3-field-label">Date</span>
+        <button id="tz-date-trigger" type="button" class="tz-picker-trigger" aria-haspopup="dialog" aria-expanded="false"><span data-date-label>Select date</span><span class="material-symbols-rounded">calendar_month</span></button>
+        <input id="tz-date" type="hidden" />
+      </div>
+      <div class="md3-field">
+        <span class="md3-field-label">Time</span>
+        <button id="tz-time-trigger" type="button" class="tz-picker-trigger" aria-haspopup="dialog"><span data-time-label>Select time</span><span class="material-symbols-rounded">schedule</span></button>
+        <input id="tz-time" type="hidden" />
+      </div>
+      <div class="md3-field">
+        <span class="md3-field-label">Input time zone</span>
+        <button id="tz-source" type="button" class="tz-picker-trigger" data-zone-picker aria-haspopup="listbox" aria-expanded="false"><span data-zone-label>Loading…</span><span class="material-symbols-rounded">arrow_drop_down</span></button>
+      </div>
+      <button id="tz-now" type="button" class="utility-action justify-center"><span class="material-symbols-rounded">schedule</span> Now</button>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div><p class="utility-card-eyebrow">Converted times</p><p id="tz-count" class="text-xs text-md-on-surface-variant mt-1"></p></div>
+      <div class="flex items-center gap-2">
+        <button id="tz-clear" type="button" class="utility-action utility-action-danger"><span class="material-symbols-rounded">delete_sweep</span> Clear all</button>
+        <button id="tz-add" type="button" class="utility-action"><span class="material-symbols-rounded">add</span> Add time zone</button>
+      </div>
+    </div>
+    <div id="tz-list" class="tz-cards-grid"></div>
+  </div>
+
+  <div id="tz-popup" class="m3-popup tz-zone-popup" role="listbox" aria-label="Choose time zone" hidden>
+    <div class="m3-popup-search">
+      <label class="md3-field"><span class="md3-field-label">Search time zones</span><input id="tz-search" type="search" class="field" autocomplete="off" placeholder="City, region, or UTC offset" /></label>
+    </div>
+    <div id="tz-popup-options" class="m3-list"></div>
+  </div>
+
+  {{> partials/calendar}}
+
+  <div id="tz-time-dialog" class="m3-picker-scrim" hidden role="dialog" aria-modal="true" aria-labelledby="tz-time-title">
+    <div class="m3-picker-dialog m3-time-picker">
+      <p id="tz-time-title" class="m3-time-picker-title">Select time</p>
+      <div id="tz-dial-readout" class="m3-time-dial-readout" aria-label="Selected time">
+        <button type="button" data-clock-part="hour" class="is-selected" aria-label="Select hour"><span id="tz-dial-hour">12</span></button>
+        <span class="m3-time-colon">:</span>
+        <button type="button" data-clock-part="minute" aria-label="Select minute"><span id="tz-dial-minute">00</span></button>
+        <div id="tz-picker-period" class="m3-connected m3-time-period m3-time-period-vertical" role="group" aria-label="AM or PM">
+          <button type="button" data-period="am">am</button>
+          <button type="button" data-period="pm">pm</button>
+        </div>
+      </div>
+      <div id="tz-keyboard-entry" class="m3-time-input-row" hidden>
+        <input id="tz-picker-hour" class="m3-time-input" inputmode="numeric" maxlength="2" aria-label="Hour" />
+        <span class="m3-time-colon">:</span>
+        <input id="tz-picker-minute" class="m3-time-input" inputmode="numeric" maxlength="2" aria-label="Minute" />
+      </div>
+      <div class="m3-clock-stage"><div id="tz-clock" class="m3-clock-dial" aria-label="Drag or tap to select hour or minute" role="group"></div></div>
+      <div class="m3-time-picker-footer">
+        <div>
+          <button type="button" id="tz-keyboard-mode" class="m3-time-mode-button" aria-label="Use keyboard entry" title="Keyboard entry"><span class="material-symbols-rounded">keyboard</span></button>
+          <button type="button" id="tz-dial-mode" class="m3-time-mode-button" aria-label="Use clock dial" title="Clock dial" hidden><span class="material-symbols-rounded">schedule</span></button>
+        </div>
+        <div class="m3-picker-actions"><button type="button" data-picker-cancel="time">Cancel</button><button type="button" data-picker-ok="time">OK</button></div>
+      </div>
+    </div>
+  </div>
+</section>

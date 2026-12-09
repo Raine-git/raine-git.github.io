@@ -1,0 +1,47 @@
+<section class="space-y-8">
+  <div class="p-8 sm:p-10 m3-card bg-md-surface-container-high space-y-6 text-center sm:text-left">
+    <button
+      id="hero-profile-frame"
+      type="button"
+      class="profile-frame profile-frame-hero cookie-avatar"
+      data-cookie-avatar
+      aria-label="Click to change shape; long press to reverse rotation."
+      title="Click to change shape; long press to reverse rotation"
+    >
+      <img class="profile-frame-image" src="{{profileImage}}" alt="Raine's profile picture" />
+    </button>
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-md-on-surface leading-tight">{{heroTitle}}</h1>
+    <p class="text-lg text-md-on-surface-variant max-w-2xl leading-relaxed">{{heroText}}</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <a href="/blogs/" class="p-6 m3-card bg-md-surface-container-high transition space-y-3 group block">
+      <div class="w-10 h-10 rounded-xl bg-md-primary-container text-md-on-primary-container flex items-center justify-center">
+        <span class="material-symbols-rounded">edit_note</span>
+      </div>
+      <h2 class="text-xl font-bold group-hover:text-md-primary transition">{{blogTitle}}</h2>
+      <p class="text-sm text-md-on-surface-variant">Deep dives into tech, life, or whatever else that tickles my fancy</p>
+    </a>
+    <a href="/albums/" class="p-6 m3-card bg-md-surface-container-high transition space-y-3 group block">
+      <div class="w-10 h-10 rounded-xl bg-md-primary-container text-md-on-primary-container flex items-center justify-center">
+        <span class="material-symbols-rounded">collections</span>
+      </div>
+      <h2 class="text-xl font-bold group-hover:text-md-primary transition">Photo Albums</h2>
+      <p class="text-sm text-md-on-surface-variant">Some of my photography work</p>
+    </a>
+    <a href="/utilities/" class="p-6 m3-card bg-md-surface-container-high transition space-y-3 group block">
+      <div class="w-10 h-10 rounded-xl bg-md-primary-container text-md-on-primary-container flex items-center justify-center">
+        <span class="material-symbols-rounded">construction</span>
+      </div>
+      <h2 class="text-xl font-bold group-hover:text-md-primary transition">Utilities</h2>
+      <p class="text-sm text-md-on-surface-variant">Some useful utilities that run straight from your browser</p>
+    </a>
+    <a href="/about/" class="p-6 m3-card bg-md-surface-container-high transition space-y-3 group block">
+      <div class="w-10 h-10 rounded-xl bg-md-primary-container text-md-on-primary-container flex items-center justify-center">
+        <span class="material-symbols-rounded">person</span>
+      </div>
+      <h2 class="text-xl font-bold group-hover:text-md-primary transition">{{aboutCardTitle}}</h2>
+      <p class="text-sm text-md-on-surface-variant">Learn more about me, this is also where you can find my socials :)</p>
+    </a>
+  </div>
+</section>

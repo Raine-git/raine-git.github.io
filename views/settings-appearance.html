@@ -1,0 +1,253 @@
+<section class="space-y-6">
+
+  <div class="space-y-2">
+    <p class="m3-section">Theme</p>
+
+    <div class="m3-group">
+      <div id="dark-mode" class="m3-item settings-theme-row">
+
+        <span class="flex-1 min-w-0">
+          <span class="m3-title">Theme</span>
+          <span id="dark-hint" class="m3-sub">
+            Matches your device until you change it
+          </span>
+        </span>
+
+        <div
+          id="theme-mode-group"
+          class="m3-connected settings-connected-group"
+          role="group"
+          aria-label="Theme"
+        >
+          <button
+            type="button"
+            data-theme-mode="light"
+            aria-pressed="false"
+          >
+            Light
+          </button>
+
+          <button
+            type="button"
+            data-theme-mode="dark"
+            aria-pressed="false"
+          >
+            Dark
+          </button>
+        </div>
+
+        <!-- Keep these controls available to settings.js. -->
+        <input
+          type="checkbox"
+          role="switch"
+          id="dark-switch"
+          class="hidden"
+          aria-label="Dark mode"
+        />
+      </div>
+    </div>
+  </div>
+
+
+  <div class="space-y-2">
+    <p class="m3-section">Accent colour</p>
+
+    <div class="m3-group">
+      <div id="accent" class="m3-item flex-col !items-stretch !gap-5">
+
+        <p class="m3-sub !mt-0">
+          Icons, text, and more match the accent colour
+        </p>
+
+        <div
+          id="accent-swatches"
+          class="flex flex-wrap items-center gap-3"
+          role="group"
+          aria-label="Accent colours"
+        ></div>
+
+        <div
+          id="custom-panel"
+          class="hidden space-y-3 pt-4 border-t border-md-outline-variant/40"
+        >
+          <p class="text-xs font-bold text-md-primary uppercase tracking-wider">
+            Custom colour
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label
+              class="color-picker-swatch"
+              title="Open colour picker"
+            >
+              <input
+                id="accent-picker"
+                type="color"
+                value="#6750A4"
+                aria-label="Custom accent colour picker"
+              />
+            </label>
+
+            <label class="md3-field w-36">
+              <span class="md3-field-label">Hex</span>
+
+              <input
+                id="accent-hex"
+                type="text"
+                maxlength="7"
+                spellcheck="false"
+                placeholder="#6750A4"
+                aria-label="Accent colour hex code"
+                class="field font-mono"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div
+          class="grid grid-cols-5 gap-2 text-[10px] font-semibold text-center"
+          aria-label="Generated palette preview"
+        >
+          <div class="rounded-xl py-3 bg-md-primary text-md-on-primary">
+            Primary
+          </div>
+
+          <div class="rounded-xl py-3 bg-md-secondary text-md-on-secondary">
+            Secondary
+          </div>
+
+          <div class="rounded-xl py-3 bg-md-tertiary text-md-on-tertiary">
+            Tertiary
+          </div>
+
+          <div class="rounded-xl py-3 bg-md-primary-container text-md-on-primary-container">
+            Container
+          </div>
+
+          <div class="rounded-xl py-3 bg-md-surface-container-highest text-md-on-surface">
+            Surface
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="space-y-2">
+    <p class="m3-section">Layout</p>
+    <div class="m3-group">
+      <div id="page-width" class="m3-item flex-col !items-stretch !gap-4">
+        <span>
+          <span class="m3-title">Page width</span>
+          <span class="m3-sub">Make the content window wider or narrower</span>
+        </span>
+        <div class="m3-connected settings-connected-group font-connected-group" role="group" aria-label="Page width">
+          <button type="button" data-page-width="default" aria-pressed="false">Default</button>
+          <button type="button" data-page-width="wide" aria-pressed="false">Wide</button>
+          <button type="button" data-page-width="wider" aria-pressed="false">Wider</button>
+          <button type="button" data-page-width="no-limit" aria-pressed="false">No limit</button>
+        </div>
+        <p id="page-width-hint" class="m3-sub !mt-0 hidden">Wider layouts need a larger screen.</p>
+      </div>
+
+      <div id="display-size" class="m3-item flex-col !items-stretch !gap-4">
+        <span>
+          <span class="m3-title">Display size</span>
+          <span class="m3-sub">Make items on screen bigger or smaller</span>
+        </span>
+        <div class="m3-connected settings-connected-group font-connected-group" role="group" aria-label="Display size">
+          <button type="button" data-display-size="small" aria-pressed="false">Small</button>
+          <button type="button" data-display-size="default" aria-pressed="false">Default</button>
+          <button type="button" data-display-size="large" aria-pressed="false">Large</button>
+          <button type="button" data-display-size="largest" aria-pressed="false">Largest</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-2">
+    <p class="m3-section">Text</p>
+
+    <div class="m3-group">
+      <div
+        id="font-size"
+        class="m3-item flex-col !items-stretch !gap-4"
+      >
+        <span>
+          <span class="m3-title">Font size</span>
+          <span class="m3-sub">
+            Make text bigger or smaller
+          </span>
+        </span>
+
+        <div
+          class="m3-connected settings-connected-group font-connected-group"
+          role="group"
+          aria-label="Font size"
+        >
+          <button
+            type="button"
+            data-font-scale="90"
+            class="font-choice"
+            aria-pressed="false"
+          >
+            Small
+          </button>
+
+          <button
+            type="button"
+            data-font-scale="100"
+            class="font-choice"
+            aria-pressed="false"
+          >
+            Default
+          </button>
+
+          <button
+            type="button"
+            data-font-scale="115"
+            class="font-choice"
+            aria-pressed="false"
+          >
+            Large
+          </button>
+
+          <button
+            type="button"
+            data-font-scale="130"
+            class="font-choice"
+            aria-pressed="false"
+          >
+            Huge
+          </button>
+        </div>
+
+      </div>
+
+      <div
+        id="font-weight"
+        data-lock-pref="boldText"
+        class="m3-item flex-col !items-stretch !gap-4"
+      >
+        <span>
+          <span class="m3-title">Font weight</span>
+          <span class="m3-sub">Make text thinner or thicker</span>
+        </span>
+
+        <div
+          class="m3-connected settings-connected-group font-connected-group"
+          role="group"
+          aria-label="Font weight"
+        >
+          <button type="button" data-font-weight="thin" class="font-weight-choice" aria-pressed="false">Thin</button>
+          <button type="button" data-font-weight="default" class="font-weight-choice" aria-pressed="false">Default</button>
+          <button type="button" data-font-weight="bold" class="font-weight-choice" aria-pressed="false">Bold</button>
+          <button type="button" data-font-weight="extra-bold" class="font-weight-choice" aria-pressed="false">Extra Bold</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{> partials/motion-settings}}
+</section>

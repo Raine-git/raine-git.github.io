@@ -1,0 +1,109 @@
+(function () {
+    const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[c]));
+    function showLogin() {
+        $('dash-view').classList.add('hidden');
+        $('login-view').classList.remove('hidden');
+    }
+    $('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = $('login-error');
+        err.textContent = 'Checking…';
+        try {
+            await LocalAdmin.login({ username: $('login-user').value.trim(), password: $('login-pass').value });
+            $('login-pass').value = '';
+            err.textContent = '';
+            showDash();
+        }
+        catch (ex) {
+            err.textContent = ex.message;
+        }
+    });
+    $('logout-btn').addEventListener('click', () => {
+        LocalAdmin.logout();
+        showLogin();
+        RaineWebsite.toast('Signed out');
+    });
+    const row = (href, title, sub, extra, del) => `<div class="m3-item !py-3.5">
+    <a href="${esc(href)}" class="flex-1 min-w-0"><span class="m3-title truncate">${esc(title)}${extra}</span><span class="m3-sub">${esc(sub)}</span></a>
+    <a href="${esc(href)}" class="bar-btn" title="Edit" aria-label="Edit"><span class="material-symbols-rounded">edit</span></a>
+    <button type="button" class="bar-btn !text-md-error" data-del='${esc(JSON.stringify(del))}' title="Delete" aria-label="Delete"><span class="material-symbols-rounded">delete</span></button></div>`;
+    const draft = ' <span class="ml-1 text-[10px] px-2 py-0.5 rounded-md bg-md-tertiary-container text-md-on-tertiary-container font-semibold align-middle">DRAFT</span>';
+    const emptyRow = t => `<div class="m3-item justify-center text-sm text-md-on-surface-variant">${t}</div>`;
+    async function showDash() {
+        const ses = LocalAdmin.session();
+        $('login-view').classList.add('hidden');
+        $('dash-view').classList.remove('hidden');
+        $('dash-sub').textContent = 'Site management';
+        $('blog-rows').innerHTML = $('album-rows').innerHTML = emptyRow('Loading…');
+        try {
+            const [blogs, albums] = await Promise.all([LocalAdmin.list('blogs'), LocalAdmin.list('albums')]);
+            const bl = await Promise.all(blogs.filter(f => f.name.endsWith('.md')).map(async (f) => {
+                const r = await LocalAdmin.read(f.path);
+                return { ...RaineWebsiteContent.parseBlog(f.name.slice(0, -3), r.text), sha: f.sha, path: f.path };
+            }));
+            const al = await Promise.all(albums.filter(f => f.name.endsWith('.json')).map(async (f) => {
+                const r = await LocalAdmin.read(f.path);
+                try {
+                    return {
+                        ...RaineWebsiteContent.normAlbum(f.name.slice(0, -5), JSON.parse(r.text)),
+                        sha: f.sha,
+                        path: f.path
+                    };
+                }
+                catch {
+                    return null;
+                }
+            }));
+            bl.sort((a, b) => b.date.localeCompare(a.date));
+            const als = al.filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
+            $('blog-rows').innerHTML = bl.map(b => row(RaineWebsite.url('/admin/blog/') + '?slug=' + b.slug, b.title, `${b.date} · ${b.category || 'Uncategorised'}`, b.draft ? draft : '', {
+                path: b.path,
+                sha: b.sha,
+                name: b.title
+            })).join('') || emptyRow('No posts yet.');
+            $('album-rows').innerHTML = als.map(a => row(RaineWebsite.url('/admin/album/') + '?slug=' + a.slug, a.title, `${a.photos.length} photo${a.photos.length === 1 ? '' : 's'} · ${a.date}`, a.draft ? draft : '', {
+                path: a.path,
+                sha: a.sha,
+                name: a.title
+            })).join('') || emptyRow('No albums yet.');
+            RaineWebsite.roundGroups();
+        }
+        catch (ex) {
+            RaineWebsite.toast(ex.message);
+            if (ex.status === 401) {
+                LocalAdmin.logout();
+                showLogin();
+            }
+        }
+    }
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-del]');
+        if (!b)
+            return;
+        const d = JSON.parse(b.dataset.del);
+        if (!(await RaineWebsiteUI.confirm('Delete this item?', 'Delete “' + d.name + '”? This removes it from local storage.', {
+            confirmText: 'Delete',
+            destructive: true
+        })))
+            return;
+        try {
+            await LocalAdmin.remove(d.path, d.sha, `Delete ${d.path}`);
+            b.closest('.m3-item').remove();
+            RaineWebsite.roundGroups();
+            RaineWebsite.toast('Deleted locally.');
+        }
+        catch (ex) {
+            RaineWebsite.toast(ex.message);
+        }
+    });
+    // Wait for raine-website-content.js, which loads after this script on the admin pages.
+    window.addEventListener('DOMContentLoaded', () => {
+        LocalAdmin.checkSession().then(ok => ok ? showDash() : showLogin()).catch(() => showLogin());
+    });
+})();

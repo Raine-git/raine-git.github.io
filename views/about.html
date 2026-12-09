@@ -1,0 +1,24 @@
+<section class="space-y-6">
+  <div class="p-8 m3-card bg-md-surface-container-high space-y-6">
+    <div class="flex items-center gap-4">
+      <button
+        type="button"
+        class="profile-frame profile-frame-about cookie-avatar"
+        data-cookie-avatar
+        aria-label="Profile picture. Click to change shape; long press to reverse rotation."
+        title="Click to change shape; long press to reverse rotation"
+      ><img class="profile-frame-image" src="{{profileImage}}" alt="{{name}} profile picture" /></button>
+      <div>
+        <h1 class="text-2xl font-bold">{{name}}</h1>
+        <p class="text-sm text-md-on-surface-variant">{{subtitle}}</p>
+      </div>
+    </div>
+    <p class="text-md-on-surface-variant leading-relaxed">{{bio}}</p>
+  </div>
+
+  <h2 class="text-xl font-extrabold tracking-tight pt-4">Social Networks</h2>
+  <div id="social-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4">{{{socials}}}</div>
+
+  <h2 class="text-xl font-extrabold tracking-tight pt-4">Contact Me</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">{{{contactCards}}}</div>
+</section>

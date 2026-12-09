@@ -1,0 +1,71 @@
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/images/app-180.png">
+  <link rel="preload" href="/vendor/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+  <link
+    rel="stylesheet"
+    href="/vendor/symbols.css"
+  />
+  <link href="/vendor/fonts.css" rel="stylesheet">
+  <script>
+    // Carry existing preferences forward when an installation upgrades.
+    try {
+        for (const suffix of ['prefs-v2', 'consent', 'device-id', 'profile-cookie-shape', 'profile-cookie-direction']) {
+            const previous = 'garden-' + suffix;
+            const current = 'raine-website-' + suffix;
+            const value = localStorage.getItem(previous);
+            if (value === null) continue;
+            if (localStorage.getItem(current) === null) localStorage.setItem(current, value);
+            localStorage.removeItem(previous);
+        }
+    }
+    catch { }
+    try {
+        const highlight = JSON.parse(sessionStorage.getItem('raine-website-nav-highlight') || 'null');
+        if (highlight?.to === location.pathname + location.search && Date.now() - highlight.at < 4000)
+            document.documentElement.setAttribute('data-nav-handoff', '');
+    }
+    catch { }
+
+    // Apply link direction before the first paint.
+    (function () {
+        try {
+            const normalize = target => {
+                const s = String(target || '');
+                const q = s.indexOf('?');
+                const p = q === -1 ? s : s.slice(0, q);
+                const qs = q === -1 ? '' : s.slice(q);
+                return (p.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/') + qs;
+            };
+            const pendingKey = 'raine-website-nav-pending';
+            const pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null');
+            if (!pending || normalize(pending.to) !== normalize(location.pathname + location.search))
+                return;
+            sessionStorage.removeItem(pendingKey);
+            const navigation = performance.getEntriesByType?.('navigation')?.[0];
+            if (navigation?.type !== 'back_forward' && Date.now() - pending.at < 4000 && pending.direction) {
+                document.documentElement.dataset.navDirection = pending.direction;
+            }
+        }
+        catch { }
+    })();
+  </script>
+  <script>
+    window.RaineWebsite = {
+        base: "{{base}}",
+        url: function (p) {
+            return /^\/(?!\/)/.test(p) ? this.base + p : p;
+        }
+    };
+  </script>
+
+  <script src="/js/overlay-scrollbars.js"></script>
+  <script src="/js/navigation-transitions.js?v=20261204b"></script>
+
+  <script src="/vendor/tailwind.js"></script>
+  <script src="/js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="/css/app.css?v=20261209-settings-gap" />
+  <!-- Load the saved theme here so the page starts with the right colours. -->
+  <script src="/js/theme.js?v=20261125-motion-speed"></script>

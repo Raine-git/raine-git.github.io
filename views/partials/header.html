@@ -1,0 +1,32 @@
+
+  <header id="top-bar" class="sticky top-0 z-40 bg-md-surface/90 backdrop-blur-md">
+    <div class="top-bar-inner app-content-shell mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        {{#if backHref}}<a id="back-btn" href="{{backHref}}" onclick="return goBack()" aria-label="Back" class="bar-btn">
+          <span class="material-symbols-rounded">arrow_back</span>
+        </a>{{/if}}
+        {{#if showProfile}}<a href="/" class="profile-frame profile-frame-top" aria-label="Home" title="Home">
+          <img class="profile-frame-image" src="{{profileImage}}" alt="" />
+        </a>{{/if}}
+        <h1 id="page-title" class="page-title truncate">{{topTitle}}</h1>
+      </div>
+
+      <div class="flex items-center gap-1">
+        {{#if hasPhotos}}<div class="transfer-status" hidden>
+          <button type="button" id="transfer-status-button" class="bar-btn transfer-ring" aria-label="Album download progress"><span class="material-symbols-rounded">download</span></button>
+          <span id="transfer-hint" role="tooltip" hidden>See the progress of the ongoing download here. Click or tap to show more info</span>
+        </div>{{/if}}
+        <a data-admin-only href="/admin/" class="site-management-pill hidden" title="Site management" aria-label="Site management"><span class="material-symbols-rounded">admin_panel_settings</span><span>Site management</span></a>
+        {{#if showSearch}}<button
+          type="button"
+          data-open-search
+          data-top-search
+          class="top-search-pill"
+          title="Search (Ctrl+K)"
+          aria-label="Search"
+          aria-keyshortcuts="Control+K Meta+K"
+        ><span class="material-symbols-rounded">search</span><span class="top-search-text">Search</span><kbd class="top-search-shortcut" data-search-shortcut>Ctrl K</kbd></button>{{/if}}
+        {{#if showSettings}}<a href="/settings/" class="bar-btn" title="Settings" aria-label="Settings"><span class="material-symbols-rounded">settings</span></a>{{/if}}
+      </div>
+    </div>
+  </header>

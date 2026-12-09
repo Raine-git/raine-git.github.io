@@ -1,0 +1,109 @@
+<section class="space-y-6">
+  <header class="space-y-2">
+    <h1 class="text-3xl font-extrabold tracking-tight">{{title}}</h1>
+    <p class="text-xs text-md-on-surface-variant">{{meta}}</p>
+    {{#if description}}<p class="text-md-on-surface-variant leading-relaxed max-w-2xl">{{description}}</p>{{/if}}
+    {{#if hasPhotos}}<button id="album-download" class="utility-action"><span class="material-symbols-rounded" aria-hidden="true">download</span>Download album</button>{{/if}}
+  </header>
+  <div class="collection-results">
+    {{> partials/collection-loader}}
+    <div class="collection-items album-photo-grid grid grid-cols-2 sm:grid-cols-3 gap-3">{{{grid}}}</div>
+  </div>
+  <div id="album-loading-footer" hidden class="space-y-2">
+    <label for="album-loading-progress" class="m3-sub">Loading photos <span id="album-loading-count"></span></label>
+    <progress id="album-loading-progress" class="sr-only" value="0"></progress>
+    <div class="album-linear-progress" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+
+<dialog
+  id="lightbox"
+  class="fixed inset-0 z-[10000] hidden text-white flex-col select-none"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Photo viewer"
+>
+  <div class="lb-topbar flex items-center justify-between p-3 sm:p-4">
+    <span id="lb-count" class="text-sm font-medium px-3"></span>
+    <div class="lb-actions">
+      <div class="lb-pill lb-action-group" role="group" aria-label="Photo actions">
+        <button
+          id="lb-details"
+          type="button"
+          class="lb-control"
+          title="Image details"
+          aria-label="Image details"
+          aria-expanded="false"
+        ><span class="material-symbols-rounded">info</span></button>
+        <button id="lb-download" type="button" class="lb-control" title="Download image" aria-label="Download image"><span class="material-symbols-rounded">download</span></button>
+        <a
+          id="lb-open"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="lb-control"
+          title="Open original"
+          aria-label="Open original"
+        ><span class="material-symbols-rounded">open_in_new</span></a>
+      </div>
+      <button id="lb-close" type="button" class="lb-control lb-pill" title="Close" aria-label="Close"><span class="material-symbols-rounded">close</span></button>
+    </div>
+  </div>
+  <div id="lb-details-scrim" hidden aria-hidden="true"></div>
+  <aside id="lb-details-panel" class="hidden" aria-label="Image details">
+    <div class="lb-details-header">
+      <div class="lb-details-title-wrap">
+        <h3 class="lb-details-title">Image details</h3>
+      </div>
+      <button id="lb-details-close" type="button" aria-label="Close image details" title="Close details"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    <div class="lb-details-scroll"><div id="lb-details-content"></div></div>
+  </aside>
+  <div class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+    <button id="lb-prev" type="button" class="lb-control lb-pill absolute left-2 sm:left-4 z-10" aria-label="Previous photo"><span class="material-symbols-rounded">chevron_left</span></button>
+    <img
+      id="lb-img"
+      src=""
+      alt=""
+      class="max-w-full max-h-full object-contain transition-transform duration-200 cursor-zoom-in"
+      draggable="false"
+    />
+    <button id="lb-next" type="button" class="lb-control lb-pill absolute right-2 sm:right-4 z-10" aria-label="Next photo"><span class="material-symbols-rounded">chevron_right</span></button>
+  </div>
+  <p id="lb-caption" class="p-4 text-center text-sm text-white/80 min-h-[3.5rem]"></p>
+</dialog>
+<script id="album-data" type="application/json">{{{photosJson}}}</script>
+{{{fab}}}
+
+<dialog class="transfer-dialog" id="album-transfer" aria-labelledby="transfer-title">
+  <div id="transfer-panel">
+  <span id="transfer-symbol" class="material-symbols-rounded raine-website-dialog-symbol" aria-hidden="true">download</span>
+    <h2 id="transfer-title" class="text-3xl font-extrabold tracking-tight mb-2"></h2>
+  <p id="transfer-detail" class="m3-sub" role="status"></p>
+  <p hidden id="transfer-speed" class="m3-sub"></p>
+  <div class="transfer-ring" aria-hidden="true"></div>
+  <div class="raine-website-dialog-actions">
+    <button id="transfer-retry-save" hidden>It didn't save :(</button>
+    <button id="transfer-cancel">Cancel</button>
+    <button id="transfer-background">Continue in background</button>
+  </div>
+  </div>
+</dialog>
+
+<dialog class="transfer-dialog" id="transfer-confirm" aria-labelledby="transfer-confirm-title">
+  <span class="material-symbols-rounded raine-website-dialog-symbol" aria-hidden="true">help</span>
+    <h2 id="transfer-confirm-title" class="text-3xl font-extrabold tracking-tight mb-2">Cancel download?</h2>
+  <p class="m3-sub">This will cancel the download and discard its progress.</p>
+  <div class="raine-website-dialog-actions">
+    <button id="transfer-keep" autofocus>Keep downloading</button>
+    <button id="transfer-stop">Cancel download</button>
+  </div>
+</dialog>
+
+<dialog class="transfer-dialog" id="transfer-handoff" aria-labelledby="transfer-handoff-title">
+  <span class="material-symbols-rounded raine-website-dialog-symbol" aria-hidden="true">browser_updated</span>
+  <h2 id="transfer-handoff-title">Trying again...</h2>
+  <p class="m3-sub">The download task has been offloaded to the system, check to see if any download prompts pop up and confirm if needed</p>
+  <form method="dialog" class="raine-website-dialog-actions"><button>OK</button></form>
+</dialog>

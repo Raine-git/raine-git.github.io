@@ -1,0 +1,254 @@
+<section id="qr-utility" class="space-y-6">
+<style>
+  /* Material 3 connected button group */
+  #qr-utility .utility-connected-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 0;
+    background: transparent;
+  }
+
+  #qr-utility .utility-connected-group > button {
+    position: relative;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    white-space: nowrap;
+    color: var(--md-sys-color-on-secondary-container);
+    background: var(--md-sys-color-secondary-container);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #qr-utility .utility-connected-group > button:first-child {
+    border-radius: 999px 0.75rem 0.75rem 999px;
+  }
+
+  #qr-utility .utility-connected-group > button:last-child {
+    border-radius: 0.75rem 999px 999px 0.75rem;
+  }
+
+  #qr-utility .utility-connected-group > button:hover {
+    background: color-mix(
+      in srgb,
+      var(--md-sys-color-on-secondary-container) 8%,
+      var(--md-sys-color-secondary-container)
+    );
+  }
+
+  #qr-utility .utility-connected-group > button.is-selected {
+    padding-inline: 1.05rem 1.15rem;
+    border-radius: 999px;
+    color: var(--md-sys-color-on-secondary);
+    background: var(--md-sys-color-secondary);
+  }
+
+  #qr-utility .utility-connected-group > button.is-selected:hover {
+    background: color-mix(
+      in srgb,
+      var(--md-sys-color-on-secondary) 8%,
+      var(--md-sys-color-secondary)
+    );
+  }
+
+  #qr-utility .utility-connected-group .utility-connected-icon {
+    flex: none;
+    font-size: 1.15rem;
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+  }
+
+  #qr-utility .utility-connected-group > button:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+
+  @media (max-width: 520px) {
+    #qr-utility .utility-connected-group {
+      width: 100%;
+    }
+
+    #qr-utility .utility-connected-group > button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: .65rem;
+    }
+
+    #qr-utility .utility-connected-group > button.is-selected {
+      padding-inline: .7rem;
+    }
+  }
+</style>
+
+
+  <div><h2 class="text-2xl font-extrabold tracking-tight">QR Code Generator</h2><p class="text-sm text-md-on-surface-variant mt-1">Preview and create QR codes for links, WiFi networks, and vCard</p></div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-5">
+    <div class="space-y-4">
+      <div class="utility-section-card m3-card p-5 space-y-4">
+        <div class="utility-card-heading">
+          <div><p class="utility-card-eyebrow">Data type</p></div>
+        </div>
+        <div class="m3-connected utility-connected-group" role="tablist" aria-label="QR code type">
+          <button type="button" data-qr-type="url" class="is-selected" aria-selected="true"><span class="material-symbols-rounded utility-connected-icon">link</span><span>Website</span></button>
+          <button type="button" data-qr-type="wifi" aria-selected="false"><span class="material-symbols-rounded utility-connected-icon">wifi</span><span>Wi-Fi</span></button>
+          <button type="button" data-qr-type="vcard" aria-selected="false"><span class="material-symbols-rounded utility-connected-icon">contact_page</span><span>vCard</span></button>
+        </div>
+      </div>
+
+      <div class="utility-section-card m3-card p-5 space-y-4">
+        <div class="utility-card-heading">
+          <div><p class="utility-card-eyebrow">QR content</p></div>
+        </div>
+        <div data-qr-panel="url"><label class="md3-field block"><span class="md3-field-label">Website or text</span><input id="qr-url" class="field" value="https://example.com" placeholder="https://example.com" /></label></div>
+        <div data-qr-panel="wifi" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="md3-field block sm:col-span-2"><span class="md3-field-label">Network name (SSID)</span><input id="qr-wifi-ssid" class="field" placeholder="IP in streams" /></label>
+          <label class="md3-field block"><span class="md3-field-label">Security</span><select id="qr-wifi-type" class="field"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></label>
+          <label class="md3-field block"><span class="md3-field-label">Password</span><input id="qr-wifi-pass" class="field" placeholder="at least 8 characters" type="password" /></label>
+          <label class="flex items-center gap-3 sm:col-span-2"><input id="qr-wifi-hidden" type="checkbox" class="md-switch" /><span class="text-sm font-semibold">Hidden network</span></label>
+        </div>
+        <div data-qr-panel="vcard" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="md3-field"><span class="md3-field-label">First name</span><input id="qr-v-first" class="field" placeholder="John" /></label>
+          <label class="md3-field"><span class="md3-field-label">Last name</span><input id="qr-v-last" class="field" placeholder="Smith" /></label>
+          <label class="md3-field"><span class="md3-field-label">Phone</span><input id="qr-v-phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 123-456-7890" /></label>
+          <label class="md3-field"><span class="md3-field-label">Email</span><input id="qr-v-email" class="field" type="email" placeholder="john@example.com" /></label>
+          <label class="md3-field"><span class="md3-field-label">Organisation</span><input id="qr-v-org" class="field" placeholder="Company Ltd" /></label>
+          <label class="md3-field"><span class="md3-field-label">Website</span><input id="qr-v-url" class="field" placeholder="example.com" /></label>
+        </div>
+      </div>
+
+      <div class="utility-section-card m3-card p-5 space-y-4">
+        <div class="utility-card-heading">
+          <div><p class="utility-card-eyebrow">QR generation settings</p></div>
+        </div>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <span class="utility-label">Error correction</span>
+            <input id="qr-level" type="hidden" value="M" />
+            <div class="m3-connected utility-connected-group qr-settings-group" role="group" aria-label="Error correction">
+              <button type="button" data-qr-level="L" aria-pressed="false">L</button><button type="button" data-qr-level="M" class="is-selected" aria-pressed="true">M</button><button type="button" data-qr-level="Q" aria-pressed="false">Q</button><button type="button" data-qr-level="H" aria-pressed="false">H</button>
+            </div>
+          </div>
+          <div id="qr-paper-field" class="qr-paper-reveal" inert>
+            <div><div class="space-y-2">
+            <span id="qr-paper-label" class="utility-label">Paper size</span>
+            <div class="m3-connected utility-connected-group qr-settings-group" role="group" aria-labelledby="qr-paper-label">
+              <button type="button" data-qr-paper="a4" class="is-selected" aria-pressed="true">A4</button>
+              <button type="button" data-qr-paper="a5" aria-pressed="false">A5</button>
+              <button type="button" data-qr-paper="letter" aria-pressed="false">US Letter</button>
+              <button type="button" data-qr-paper="legal" aria-pressed="false">US Legal</button>
+            </div>
+            <fieldset class="qr-alignment space-y-2">
+              <legend class="utility-label">Vertical alignment</legend>
+              <div class="m3-connected utility-connected-group qr-settings-group" role="group" aria-label="Vertical alignment">
+                <button type="button" data-align="vertical" value="0" aria-pressed="false">Top</button>
+                <button type="button" data-align="vertical" value="0.5" class="is-selected" aria-pressed="true">Middle</button>
+                <button type="button" data-align="vertical" value="1" aria-pressed="false">Bottom</button>
+              </div>
+            </fieldset>
+            <fieldset class="qr-alignment space-y-2">
+              <legend class="utility-label">Horizontal alignment</legend>
+              <div class="m3-connected utility-connected-group qr-settings-group" role="group" aria-label="Horizontal alignment">
+                <button type="button" data-align="horizontal" value="0" aria-pressed="false">Left</button>
+                <button type="button" data-align="horizontal" value="0.5" class="is-selected" aria-pressed="true">Middle</button>
+                <button type="button" data-align="horizontal" value="1" aria-pressed="false">Right</button>
+              </div>
+            </fieldset>
+            <div class="flex gap-2">
+              <button type="button" id="qr-custom-position" class="utility-action" aria-pressed="false" aria-haspopup="dialog">Custom</button>
+              <button type="button" id="qr-edit-position" class="utility-action" aria-haspopup="dialog" hidden>Edit</button>
+              <button type="button" id="qr-clear-position" class="utility-action utility-action-danger" hidden>Clear</button>
+            </div>
+            <p id="qr-position-status" class="m3-sub" hidden>Custom position set</p>
+          </div>
+            </div></div>
+          <div id="qr-png-size-field" class="space-y-2">
+            <span class="utility-label">QR size (pixels)</span>
+            <input id="qr-pixels" type="hidden" value="512" />
+            <div class="m3-connected utility-connected-group qr-settings-group" role="group" aria-label="QR size">
+              <button type="button" data-qr-pixels="256" aria-pressed="false">256 px</button><button type="button" data-qr-pixels="512" class="is-selected" aria-pressed="true">512 px</button><button type="button" data-qr-pixels="1024" aria-pressed="false">1024 px</button>
+            </div>
+          </div>
+          <div id="qr-pdf-size-field" class="space-y-2" hidden>
+            <span class="utility-label">QR size (% of paper width)</span>
+            <input id="qr-size" type="hidden" value="50" />
+            <div class="m3-connected utility-connected-group qr-settings-group" role="group" aria-label="QR size">
+              <button type="button" data-qr-size="25" aria-pressed="false">25%</button><button type="button" data-qr-size="50" class="is-selected" aria-pressed="true">50%</button><button type="button" data-qr-size="100" aria-pressed="false">100%</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <div class="utility-color-field"><label for="qr-fg" class="utility-label">Foreground</label><div class="utility-color-control"><input id="qr-fg" type="color" value="#1d1b20" class="utility-color" aria-label="Choose foreground colour" /><input
+              type="text"
+              class="utility-hex-input"
+              data-color-hex="qr-fg"
+              value="#1D1B20"
+              maxlength="7"
+              inputmode="text"
+              spellcheck="false"
+              aria-label="Foreground hex colour"
+            /></div></div>
+            <div class="utility-color-field"><label for="qr-bg" class="utility-label">Background</label><div class="utility-color-control"><input id="qr-bg" type="color" value="#ffffff" class="utility-color" aria-label="Choose background colour" /><input
+              type="text"
+              class="utility-hex-input"
+              data-color-hex="qr-bg"
+              value="#FFFFFF"
+              maxlength="7"
+              inputmode="text"
+              spellcheck="false"
+              aria-label="Background hex colour"
+            /></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="utility-section-card m3-card p-5 h-fit lg:sticky lg:top-24 space-y-4">
+      <div class="utility-card-heading">
+        <div><p class="utility-card-eyebrow">QR code preview</p></div>
+      </div>
+      <div class="qr-preview-surface rounded-2xl flex items-center justify-center"><canvas id="qr-canvas" class="w-full h-auto max-w-full" aria-label="Generated QR code"></canvas></div>
+      <p id="qr-status" class="text-xs text-md-on-surface-variant min-h-[1rem]">Ready.</p>
+      <div class="space-y-2">
+        <p class="utility-card-eyebrow">Export</p>
+        <div class="m3-split-button w-full" data-export-split="qr">
+          <button id="qr-export-main" type="button" class="m3-split-main flex-1"><span class="material-symbols-rounded" data-export-icon>image</span><span data-export-label>Export as PNG</span></button>
+          <button
+            id="qr-export-menu"
+            type="button"
+            class="m3-split-trailing"
+            aria-label="Choose export format"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          ><span class="material-symbols-rounded">arrow_drop_down</span></button>
+          <div id="qr-export-options" class="m3-split-menu" role="menu" hidden>
+            <button type="button" role="menuitemradio" aria-checked="true" data-export-type="png"><span class="material-symbols-rounded">image</span><span>PNG</span></button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-export-type="pdf"><span class="material-symbols-rounded">picture_as_pdf</span><span>PDF</span></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <dialog id="qr-position-dialog" aria-labelledby="qr-position-title">
+    <span class="material-symbols-rounded raine-website-dialog-symbol" aria-hidden="true">open_with</span>
+    <h3 id="qr-position-title" class="m3-title">Custom QR position</h3>
+    <p class="m3-sub">Drag the code or use the arrow keys to position it on the paper.</p>
+    <div id="qr-position-paper">
+      <canvas id="qr-position-code" tabindex="0" aria-label="QR position, use arrow keys to move"></canvas>
+    </div>
+    <div class="raine-website-dialog-actions">
+      <button type="button" id="qr-position-cancel">Cancel</button>
+      <button type="button" id="qr-position-ok" data-dialog-confirm>OK</button>
+    </div>
+  </dialog>
+</section>

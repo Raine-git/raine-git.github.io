@@ -1,0 +1,8 @@
+<section class="space-y-6">
+  <h1 class="text-3xl font-extrabold tracking-tight">Photo Albums</h1>
+  <div class="collection-results">
+    {{> partials/collection-loader}}
+    <div class="collection-items grid grid-cols-1 sm:grid-cols-2 gap-4">{{{list}}}</div>
+  </div>
+</section>
+{{{fab}}}

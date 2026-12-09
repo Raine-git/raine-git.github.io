@@ -1,0 +1,19 @@
+  <div
+    id="search-overlay"
+    class="fixed inset-0 z-[75] hidden m3-search-overlay"
+    role="dialog"
+    aria-modal="false"
+    aria-label="Search the site"
+  >
+    <section class="m3-search-surface" data-search-surface>
+      <div class="m3-search-bar">
+        <button type="button" id="search-close" class="m3-search-icon-button" aria-label="Close search"><span class="material-symbols-rounded">arrow_back</span></button>
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search the website" aria-label="Search" />
+        <button type="button" id="search-clear" class="m3-search-icon-button hidden" aria-label="Clear search"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="m3-search-results-shell">
+        <p id="search-hint" class="m3-search-hint">Type to search posts, categories, albums, pages and settings.</p>
+        <div id="search-results" class="m3-search-list" role="listbox" aria-label="Search results"></div>
+      </div>
+    </section>
+  </div>

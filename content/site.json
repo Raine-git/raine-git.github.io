@@ -1,0 +1,65 @@
+{
+  "home": {
+    "title": "Hi, I'm Raine",
+    "text": "Welcome to my website, I document my thoughts, write long-form blog articles, and share photo albums. Take a look around!",
+    "blogsCard": {
+      "title": "Articles",
+      "text": "Deep dives into tech, life, and whatever goes on inside my tiny head."
+    },
+    "albumsCard": {
+      "title": "Photo Albums",
+      "text": "Some of my photography work"
+    },
+    "aboutCard": {
+      "title": "About & Contact",
+      "text": "Learn more about me and find ways to get in touch."
+    }
+  },
+  "about": {
+    "initial": "RT.",
+    "subtitle": "they/them",
+    "bio": "Bio coming soon. But I need to fill this up with text to see what it looks like so blah blah blah blah blah blah I like Taylor Swift sue me blah blah blah blah. Have a great day!",
+    "profileImage": "/images/profile.jpeg",
+    "name": "Raine T."
+  },
+  "socials": [
+    {
+      "type": "github",
+      "name": "GitHub",
+      "handle": "Raine-git",
+      "url": "https://github.com/Raine-git",
+      "letter": ""
+    },
+    {
+      "type": "discord",
+      "name": "Discord",
+      "handle": "house_that_always_raine",
+      "url": "example.com",
+      "letter": ""
+    },
+    {
+      "type": "custom",
+      "name": "Wikipedia",
+      "handle": "Singular they",
+      "url": "https://en.wikipedia.org/wiki/Singular_they",
+      "letter": "W"
+    }
+  ],
+  "contact": {
+    "email": "thegoodnoodle1989@gmail.com",
+    "cards": [
+      {
+        "icon": "mail",
+        "title": "Email",
+        "value": "thegoodnoodle1989@gmail.com",
+        "url": "mailto:thegoodnoodle1989@gmail.com"
+      },
+      {
+        "icon": "call",
+        "title": "Phone number",
+        "value": "+41 79 199 38 67",
+        "url": "tel:+41791993867"
+      }
+    ]
+  }
+}

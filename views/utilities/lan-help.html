@@ -1,0 +1,27 @@
+<article class="m3-card p-6 space-y-5">
+  <h1 class="text-3xl font-bold">Help, I'm having problems!</h1>
+  <section class="space-y-2">
+    <h2 class="text-xl font-bold">Check the connection between devices</h2>
+    <p>Connect both devices to the same local network. For example, if connected to a guest Wi-Fi network, it may isolate devices even when they share a network name.</p>
+  </section>
+  <section class="space-y-2">
+    <h2 class="text-xl font-bold">Check your firewall</h2>
+    <p>A firewall can block the local connection and cause pairing to fail. Check if this browser is allowed to communicate to other devices on your trusted network. On a managed device, ask your administrator.</p>
+    <ul class="list-disc pl-6 text-md-primary underline">
+      <li><a href="https://support.microsoft.com/en-us/windows/security/firewall/risks-of-allowing-apps-through-windows-firewall">Windows firewall settings</a></li>
+      <li><a href="https://support.apple.com/guide/mac-help/mh11783/mac">macOS firewall settings</a></li>
+      <li><a href="https://documentation.ubuntu.com/server/how-to/security/firewalls/">Linux firewall settings (Ubuntu and UFW)</a></li>
+    </ul>
+  </section>
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold">The results are slower than I expected</h2>
+    <p><strong>Check the link.</strong> For best results (and experience when using services on the local network), Hardwire both devices (for example, by Ethernet). For a Wi-Fi test, make sure each wireless device has a strong connection to the access point.</p>
+    <ul class="list-disc pl-6 space-y-3">
+      <li><strong>Check to see if there are other things like apps, services, and/or other devices using the network.</strong> Pause large downloads, backups, streams, and other transfers on both devices. If another device is busy on the same network, pause its traffic if possible and test again.</li>
+      <li><strong>Determine the capabilities of your setup</strong>
+        <p>With a 1 Gbps network, an 867 Mbps host link, and a 433 Mbps client link, the bandwidth limit (the highest speed you will ever get) is 433 Mbps.</p>
+      </li>
+    </ul>
+    <p>Note: The max speed you can get may be lower than the theoretical maximum, this is due to the processing overhead which cannot be avoided and is expected.</p>
+  </section>
+</article>

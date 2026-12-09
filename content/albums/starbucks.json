@@ -1,0 +1,33 @@
+{
+  "title": "Starbucks!",
+  "description": "",
+  "date": "2025-09-14",
+  "draft": false,
+  "photos": [
+    {
+      "src": "/uploads/mw1fyf5c-689f84d4a802.jpg",
+      "caption": ""
+    },
+    {
+      "src": "/uploads/mw1fyf9p-22b04752286f.jpg",
+      "caption": ""
+    },
+    {
+      "src": "/uploads/mw1fyfcp-67f6c796a16c.jpg",
+      "caption": ""
+    },
+    {
+      "src": "/uploads/mw1fyff0-ed1857d319d4.jpg",
+      "caption": ""
+    },
+    {
+      "src": "/uploads/mw1fyfi6-4ce7c14bdffc.jpg",
+      "caption": ""
+    },
+    {
+      "src": "/uploads/mw1fyfks-4318d52d5f89.jpg",
+      "caption": ""
+    }
+  ],
+  "cover": "/uploads/mw1fyf5c-689f84d4a802.jpg"
+}

@@ -1,0 +1,44 @@
+<section class="space-y-5">
+  <div class="relative">
+    <span class="material-symbols-rounded absolute left-5 top-1/2 -translate-y-1/2 text-md-on-surface-variant pointer-events-none">search</span>
+    <input
+      type="search"
+      id="settings-search-input"
+      autocomplete="off"
+      placeholder="Search settings"
+      aria-label="Search settings"
+      class="w-full h-14 pl-14 pr-5 rounded-full bg-md-surface-container-lowest border border-md-outline-variant/50 text-base text-md-on-surface placeholder:text-md-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-md-primary"
+    />
+  </div>
+
+  <div id="settings-categories" class="space-y-4">
+    <div class="m3-group">
+      <a href="/settings/appearance/" class="m3-item">
+        <span class="m3-icon bg-md-primary-container text-md-on-primary-container"><span class="material-symbols-rounded">palette</span></span>
+        <span class="flex-1 min-w-0"><span class="m3-title">Display &amp; Appearance</span><span class="m3-sub">Theme, accent colour, page width, display size, font size and weight</span></span>
+      </a>
+      <a href="/settings/accessibility/" class="m3-item">
+        <span class="m3-icon bg-md-secondary-container text-md-on-secondary-container"><span class="material-symbols-rounded">accessibility_new</span></span>
+        <span class="flex-1 min-w-0"><span class="m3-title">Accessibility</span><span class="m3-sub">High contrast, extra bold font, motion, transparency</span></span>
+      </a>
+    </div>
+    <div class="m3-group">
+      <a href="/settings/device/" class="m3-item">
+        <span class="m3-icon bg-md-tertiary-container text-md-on-tertiary-container"><span class="material-symbols-rounded">smartphone</span></span>
+        <span class="flex-1 min-w-0"><span class="m3-title">Device Information</span><span class="m3-sub">Device ID, model, browser, hardware</span></span>
+      </a>
+      <a href="/settings/credits/" class="m3-item">
+        <span class="m3-icon bg-md-secondary-container text-md-on-secondary-container"><span class="material-symbols-rounded" aria-hidden="true">info</span></span>
+        <span class="flex-1 min-w-0"><span class="m3-title">Credits and Licenses</span><span class="m3-sub">Site components, credits, and open-source licenses</span></span>
+      </a>
+      <a href="/admin/" class="m3-item">
+        <span class="m3-icon bg-md-surface-container-highest text-md-on-surface-variant"><span class="material-symbols-rounded">admin_panel_settings</span></span>
+        <span class="flex-1 min-w-0"><span class="m3-title">Special access</span><span class="m3-sub">Click to enter</span></span>
+      </a>
+    </div>
+  </div>
+
+  <div id="settings-results" class="m3-group hidden"></div>
+  <p id="settings-empty" class="hidden text-center text-sm text-md-on-surface-variant py-10">No settings match your search.</p>
+</section>
+<script id="settings-index" type="application/json">{{{settingsJson}}}</script>

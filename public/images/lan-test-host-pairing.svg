@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="180" viewBox="0 0 460 180">
+<title>Pairing code</title>
+<rect width="460" height="180" rx="18" fill="#2b2930"/>
+<g font-family="system-ui, sans-serif" fill="#eee9f5">
+<text x="20" y="35" font-size="16" font-weight="600">Pairing code</text>
+<rect x="20" y="53" width="46" height="48" rx="10" fill="#503986" stroke="#503986"/>
+<text x="43" y="85" text-anchor="middle" font-size="24" font-weight="650">4</text>
+<rect x="73" y="53" width="46" height="48" rx="10" fill="#503986" stroke="#503986"/>
+<text x="96" y="85" text-anchor="middle" font-size="24" font-weight="650">8</text>
+<rect x="126" y="53" width="46" height="48" rx="10" fill="#503986" stroke="#503986"/>
+<text x="149" y="85" text-anchor="middle" font-size="24" font-weight="650">2</text>
+<rect x="179" y="53" width="46" height="48" rx="10" fill="#503986" stroke="#503986"/>
+<text x="202" y="85" text-anchor="middle" font-size="24" font-weight="650">6</text>
+<rect x="232" y="53" width="46" height="48" rx="10" fill="#503986" stroke="#503986"/>
+<text x="255" y="85" text-anchor="middle" font-size="24" font-weight="650">1</text>
+<rect x="285" y="53" width="46" height="48" rx="10" fill="#503986" stroke="#503986"/>
+<text x="308" y="85" text-anchor="middle" font-size="24" font-weight="650">5</text>
+<rect x="20" y="121" width="106" height="40" rx="20" fill="#503986"/>
+<text x="73.0" y="146" text-anchor="middle" font-size="14" font-weight="600">Copy code</text>
+</g>
+</svg>

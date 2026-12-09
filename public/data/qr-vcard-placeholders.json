@@ -1,0 +1,17 @@
+[
+  {
+    "first": "John",
+    "last": "Smith",
+    "email": "john@example.com"
+  },
+  {
+    "first": "Anne",
+    "last": "Serdafone",
+    "email": "anne.serdafone@example.com"
+  },
+  {
+    "first": "Taylor",
+    "last": "Swift",
+    "email": "taylorswift@example.com"
+  }
+]
