@@ -37,9 +37,24 @@
             const pages = await r.json();
             index = pages;
             if (window.loadPublicArticles) {
-                const posts = await loadPublicArticles();
+                const [posts, albums, profile] = await Promise.all([
+                    loadPublicArticles().catch(() => []),
+                    LiveContent.albums().catch(() => []),
+                    LiveContent.profile().catch(() => null)
+                ]);
+                for (const page of pages) {
+                    if (page.u === '/blogs/') page.s = posts.length + ' articles';
+                    if (page.u === '/albums/') page.s = albums.length + ' albums';
+                    if (page.u === '/about/' && profile) {
+                        page.s = profile.about?.subtitle || '';
+                        page.x = [profile.about?.name, profile.about?.bio, profile.contact?.email].filter(Boolean).join(' ');
+                    }
+                }
                 const categories = [...new Set(posts.map(post => post.category).filter(Boolean))];
-                index = pages.concat(categories.map(category => ({
+                index = pages.concat(albums.map(album => ({
+                    k: 'Album', t: album.title || album.slug, s: album.description || '', x: album.captions || '',
+                    u: '/album/?slug=' + encodeURIComponent(album.slug), i: 'photo_library'
+                })), categories.map(category => ({
                     k: 'Category', t: category, s: 'Articles', u: '/blogs/?category=' + encodeURIComponent(category.toLowerCase()), i: 'label'
                 })), posts.map(post => ({
                     k: 'Blog', t: post.title, s: post.excerpt, x: [post.category, post.tags, post.body].join(' '),

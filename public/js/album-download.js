@@ -43,7 +43,8 @@ function albumZip(files) {
     return new Blob([...parts, ...directory, end.buffer], { type: 'application/zip' });
 }
 
-(() => {
+(async () => {
+    if (window.albumPageReady) await window.albumPageReady;
     const byId = id => document.getElementById(id);
     const start = byId('album-download');
     if (!start) return;
@@ -131,7 +132,7 @@ function albumZip(files) {
     function saveZip() {
         const link = document.createElement('a');
         link.href = completedZip;
-        link.download = location.pathname.split('/').filter(Boolean).pop() + '.zip';
+        link.download = (new URLSearchParams(location.search).get('slug') || location.pathname.split('/').filter(Boolean).pop()) + '.zip';
         document.body.append(link);
         link.click();
         link.remove();
@@ -247,7 +248,7 @@ function albumZip(files) {
                 }
                 completedBytes += currentBytes;
                 currentBytes = fileSize = 0;
-                const filename = new URL(image.src).pathname.split('/').pop() || 'photo';
+                const filename = image.src.startsWith('data:') ? 'photo.' + (image.src.match(/^data:image\/(\w+)/)?.[1] || 'jpg') : new URL(image.src).pathname.split('/').pop() || 'photo';
                 files.push({ name: (files.length + 1) + '-' + filename, bytes });
                 updateStats();
             }

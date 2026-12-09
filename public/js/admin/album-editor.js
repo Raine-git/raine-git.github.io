@@ -155,7 +155,7 @@
         $('delete-btn').classList.add('flex');
         const v = $('view-link');
         if (!f.draft.checked) {
-            v.href = RaineWebsite.url(`/album/${originalSlug}/`);
+            v.href = RaineWebsite.url(window.RaineHostedAdmin ? `/album/?slug=${originalSlug}` : `/album/${originalSlug}/`);
             v.classList.remove('hidden');
             v.classList.add('flex');
         }
@@ -196,7 +196,7 @@
             slugTouched = true;
             history.replaceState(null, '', `?slug=${slug}`);
             setExisting();
-            RaineWebsite.toast(f.draft.checked ? 'Saved as draft (not published)' : window.RaineHostedAdmin ? 'Saved for the next site build.' : 'Saved locally.');
+            RaineWebsite.toast(f.draft.checked ? 'Saved as draft (not published)' : window.RaineHostedAdmin ? 'Album published.' : 'Saved locally.');
         }
         catch (ex) {
             RaineWebsite.toast(ex.message);

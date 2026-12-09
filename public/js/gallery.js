@@ -1,8 +1,14 @@
-(function () {
+(async function () {
+    if (window.albumPageReady) await window.albumPageReady;
     const photos = JSON.parse(document.getElementById('album-data').textContent || '[]').map(p => ({
         ...p,
         src: RaineWebsite.url(p.src)
     }));
+    function photoName(src, index) {
+        if (src.startsWith('data:image/')) return 'photo-' + (index + 1) + '.' + (src.match(/^data:image\/(\w+)/)?.[1] || 'jpg');
+        const name = (src.split('/').pop() || 'image').split('?')[0];
+        try { return decodeURIComponent(name); } catch { return name; }
+    }
     const $ = id => document.getElementById(id);
     const box = $('lightbox'), img = $('lb-img'), cap = $('lb-caption'), count = $('lb-count'), open = $('lb-open');
     const detailsShade = $('lb-details-scrim');
@@ -170,7 +176,7 @@
     }
     async function loadMetadata() {
         const token = ++metadataToken, p = photos[i];
-        rows({ 'File': (p.src.split('/').pop() || 'image').split('?')[0] });
+        rows({ 'File': photoName(p.src, i) });
         const base = { 'Dimensions': img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} × ${img.naturalHeight} px` : '' };
         try {
             const res = await fetch(p.src);
@@ -181,7 +187,7 @@
                 return;
             const type = blob.type || (p.src.toLowerCase().match(/\.jpe?g(?:$|\?)/) ? 'image/jpeg' : '');
             Object.assign(base, {
-                'File name': decodeURIComponent((p.src.split('/').pop() || 'image').split('?')[0]),
+                'File name': photoName(p.src, i),
                 'File type': type || 'Unknown',
                 'File size': fmtBytes(blob.size)
             });
@@ -196,7 +202,7 @@
         }
     }
     async function downloadCurrent() {
-        const src = photos[i].src, fallbackName = decodeURIComponent((src.split('/').pop() || `photo-${i + 1}`).split('?')[0]);
+        const src = photos[i].src, fallbackName = photoName(src, i);
         try {
             const res = await fetch(src);
             if (!res.ok)

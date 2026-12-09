@@ -69,10 +69,20 @@
         })).filter(x => x.title || x.value || x.url);
         return state;
     }
+    const saveButton = $('site-save');
+    let loaded = false;
+    let uploading = false;
+    function updateSaveButton() {
+        saveButton.disabled = !loaded || saving || uploading;
+        $('site-profile-upload').disabled = saveButton.disabled;
+    }
     async function load() {
+        updateSaveButton();
         try {
             state = await LocalAdmin.readSite();
             fill();
+            loaded = true;
+            updateSaveButton();
             dirty = false;
         }
         catch (e) {
@@ -80,9 +90,10 @@
         }
     }
     $('site-save').addEventListener('click', async () => {
-        if (saving)
+        if (!loaded || saving || uploading)
             return;
         saving = true;
+        updateSaveButton();
         try {
             await LocalAdmin.writeSite(gather());
             dirty = false;
@@ -93,6 +104,7 @@
         }
         finally {
             saving = false;
+            updateSaveButton();
         }
     });
     $('site-social-add').addEventListener('click', () => {
@@ -139,16 +151,21 @@
         if (!f)
             return;
         try {
-            RaineWebsite.toast('Uploading profile picture…');
+            uploading = true;
+            updateSaveButton();
+            RaineWebsite.toast('Preparing profile picture.');
             const url = await LocalAdmin.upload(f);
             LocalAdmin.blobs[url] = URL.createObjectURL(f);
             $('site-profile-image').value = url;
             $('site-profile-preview').src = LocalAdmin.previewUrl(url);
             dirty = true;
-            RaineWebsite.toast('Profile picture uploaded');
+            RaineWebsite.toast('Picture ready. Save to update your profile.');
         }
         catch (e) {
             RaineWebsite.toast(e.message);
+        } finally {
+            uploading = false;
+            updateSaveButton();
         }
     });
     addEventListener('beforeunload', e => {

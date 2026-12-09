@@ -1,4 +1,5 @@
 (async function () {
+    if (window.albumPageReady) await window.albumPageReady;
     if (window.articlePageReady) await window.articlePageReady;
     try {
         const root = document.documentElement;

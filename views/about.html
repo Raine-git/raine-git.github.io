@@ -9,16 +9,16 @@
         title="Click to change shape; long press to reverse rotation"
       ><img class="profile-frame-image" src="{{profileImage}}" alt="{{name}} profile picture" /></button>
       <div>
-        <h1 class="text-2xl font-bold">{{name}}</h1>
-        <p class="text-sm text-md-on-surface-variant">{{subtitle}}</p>
+        <h1 data-profile-name class="text-2xl font-bold">{{name}}</h1>
+        <p data-profile-subtitle class="text-sm text-md-on-surface-variant">{{subtitle}}</p>
       </div>
     </div>
-    <p class="text-md-on-surface-variant leading-relaxed">{{bio}}</p>
+    <p data-profile-bio class="text-md-on-surface-variant leading-relaxed">{{bio}}</p>
   </div>
 
   <h2 class="text-xl font-extrabold tracking-tight pt-4">Social Networks</h2>
   <div id="social-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4">{{{socials}}}</div>
 
   <h2 class="text-xl font-extrabold tracking-tight pt-4">Contact Me</h2>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">{{{contactCards}}}</div>
+  <div id="contact-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4">{{{contactCards}}}</div>
 </section>

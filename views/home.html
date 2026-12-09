@@ -1,4 +1,4 @@
-<section class="space-y-8">
+<section id="home-content" class="space-y-8">
   <div class="p-8 sm:p-10 m3-card bg-md-surface-container-high space-y-6 text-center sm:text-left">
     <button
       id="hero-profile-frame"
@@ -20,14 +20,14 @@
         <span class="material-symbols-rounded">edit_note</span>
       </div>
       <h2 class="text-xl font-bold group-hover:text-md-primary transition">{{blogTitle}}</h2>
-      <p class="text-sm text-md-on-surface-variant">Deep dives into tech, life, or whatever else that tickles my fancy</p>
+      <p class="text-sm text-md-on-surface-variant">{{blogsCardText}}</p>
     </a>
     <a href="/albums/" class="p-6 m3-card bg-md-surface-container-high transition space-y-3 group block">
       <div class="w-10 h-10 rounded-xl bg-md-primary-container text-md-on-primary-container flex items-center justify-center">
         <span class="material-symbols-rounded">collections</span>
       </div>
       <h2 class="text-xl font-bold group-hover:text-md-primary transition">Photo Albums</h2>
-      <p class="text-sm text-md-on-surface-variant">Some of my photography work</p>
+      <p class="text-sm text-md-on-surface-variant">{{albumsCardText}}</p>
     </a>
     <a href="/utilities/" class="p-6 m3-card bg-md-surface-container-high transition space-y-3 group block">
       <div class="w-10 h-10 rounded-xl bg-md-primary-container text-md-on-primary-container flex items-center justify-center">
@@ -41,7 +41,7 @@
         <span class="material-symbols-rounded">person</span>
       </div>
       <h2 class="text-xl font-bold group-hover:text-md-primary transition">{{aboutCardTitle}}</h2>
-      <p class="text-sm text-md-on-surface-variant">Learn more about me, this is also where you can find my socials :)</p>
+      <p class="text-sm text-md-on-surface-variant">{{aboutCardText}}</p>
     </a>
   </div>
 </section>
