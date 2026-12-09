@@ -160,7 +160,7 @@
         }));
         el('code-label').textContent = 'Pairing code';
         el('in').hidden = true;
-        status('Open this utility on the same site on the second device, choose Join test, and enter these six digits.');
+        status('Open this page on the other device. Click on "Join test" and enter the pairing code seen above');
         try {
             while (session === s && channelPending(s)) {
                 await sleep(900);

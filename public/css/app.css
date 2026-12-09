@@ -6003,6 +6003,11 @@ html .collection-loader .loading-shape.has-canvas {
   font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
 }
+.lan-digits span, #lan-entry input {
+  font-family: 'Google Sans Flex', sans-serif;
+  font-weight: var(--app-weight-bold);
+  font-variation-settings: 'ROND' 78;
+}
 #lan-entry input:focus {
   outline: 2px solid var(--md-sys-color-primary);
   outline-offset: -2px;
