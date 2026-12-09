@@ -69,6 +69,7 @@ function build() {
             loginLabel: hosted ? 'Email' : 'Username',
             loginType: hosted ? 'email' : 'text',
             profileEditUrl,
+            privacyEmail: site.contact?.email,
             hostedScripts: hosted ? script('admin/connection', hostedModule, 'articles-data', 'live-content') : '',
             contentRoute: /^(blogs?|albums?)\//.test(rel),
             siteName: cfg.siteName,

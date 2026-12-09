@@ -1,4 +1,18 @@
   <div id="consent" class="consent hidden" role="region" aria-label="Cookie notice">
-    <p class="flex-1 text-sm leading-snug">This site uses basic cookies and local storage to remember your settings and basic site functionality. After you select Got it, this site records a random Device ID, device type, operating system, browser, and first and latest visit times in Supabase. Only the site owner can view the device list.</p>
-    <button id="consent-ok" type="button" class="px-3 py-2 rounded-full text-sm font-semibold text-md-inverse-primary hover:bg-white/10">Got it</button>
+    <p class="flex-1 text-sm leading-snug">This site uses cookies to remember your settings and for basic site functionality. A random Device ID is generated for logging and analytics purposes.</p>
+    <div class="flex justify-end">
+      <button id="consent-more" type="button" aria-haspopup="dialog" class="px-3 py-2 rounded-full text-sm font-semibold text-md-inverse-primary hover:bg-white/10">Learn more</button>
+      <button id="consent-ok" type="button" class="px-3 py-2 rounded-full text-sm font-semibold text-md-inverse-primary hover:bg-white/10">Got it</button>
+    </div>
   </div>
+
+  <dialog id="consent-details" class="raine-website-dialog-surface" aria-labelledby="consent-details-title">
+    <span class="material-symbols-rounded raine-website-dialog-symbol" aria-hidden="true">info</span>
+    <h2 id="consent-details-title" tabindex="-1" autofocus>How this site uses your data:</h2>
+    <p>This site uses basic cookies and local browser storage to remember settings like your Display &amp; Appearance settings for example, so you don't have to set them every time you visit.</p>
+    <p>On your first visit (and upon clicking "Got it"), your browser generates a random 12-character Device ID, This is sent to the server and saved on your local storage so it can remember the same ID next time. The generation of this Device ID is random and IT IS NOT based from any hardware identifiers.</p>
+    <h3>What is sent:</h3>
+    <p>Upon clicking "Got it" on the notice, your device sends that generated ID along with your device type, operating system, and browser name to our servers, this is used for tracking and logging visits, <strong>This data is not sent to any third party or is used for any other purpose other than tracking and logging visits.</strong></p>
+    <p>You can view or reset your device ID under Settings &gt; Device information &gt; Device ID. Resetting it starts a new log entry on your next recorded visit, but the old previous ID is not deleted from the logs. If you want to delete your history, you may contact me <a class="underline text-md-primary" href="mailto:{{privacyEmail}}?subject=Data%20deletion%20request&amp;body=Hi%2C%20I%27d%20like%20to%20request%20the%20deletion%20of%20the%20following%20Device%20IDs%3A">{{privacyEmail}}</a> and include the Device ID(s) you want to delete from our servers.</p>
+    <form method="dialog" class="raine-website-dialog-actions"><button data-dialog-confirm>Close</button></form>
+  </dialog>

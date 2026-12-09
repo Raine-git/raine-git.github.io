@@ -414,5 +414,12 @@
         consentNotice.classList.remove('hidden');
         requestAnimationFrame(() => consentNotice.classList.add('show'));
     }
+    const privacyDialog = document.getElementById('consent-details');
+    document.getElementById('consent-more')?.addEventListener('click', () => privacyDialog.showModal());
+    privacyDialog?.addEventListener('click', event => {
+        if (event.target !== privacyDialog) return;
+        const box = privacyDialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) privacyDialog.close();
+    });
     document.getElementById('consent-ok')?.addEventListener('click', dismissConsent);
 })();
