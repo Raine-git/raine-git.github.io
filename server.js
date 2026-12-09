@@ -16,7 +16,7 @@ const MIME = {
     '.webp': 'image/webp',
     '.avif': 'image/avif'
 };
-const USER = '543855', PASS = 'thegoodnoodle', sessions = new Set();
+const USER = 'local', PASS = 'admin', sessions = new Set(); // the credentials you see here is used for the admin page for local host. //
 process.env.SITE_BASE = '';
 function rebuild() { build(); }
 ;
