@@ -62,6 +62,8 @@
   data-nav-auth-gate="{{navAuthGate}}"
   data-pill-nav="{{showPillNav}}"
 >
+  <div id="startup-indicator" role="status" aria-label="Loading page">{{> partials/loading-shape}}</div>
+  <script type="module" async src="/js/loading-shape.js"></script>
   <svg
     id="raine-website-cookie-defs"
     aria-hidden="true"

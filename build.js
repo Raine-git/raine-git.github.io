@@ -447,24 +447,31 @@ function build() {
         }))
     }));
     const shellFiles = [];
+    const htmlFiles = [];
     const revision = createHash('sha256');
     function collectShell(directory) {
         for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
             const file = path.join(directory, entry.name);
             const relative = path.relative(OUT, file).split(path.sep).join('/');
-            if (/^(uploads|admin|blogs?|albums?)(\/|$)/.test(relative)) continue;
+            if (relative.endsWith('.html')) htmlFiles.push(file);
+            if (relative.startsWith('uploads/') && '/' + relative !== profileImage.split('?')[0]) continue;
             if (entry.isDirectory()) {
                 collectShell(file);
             } else if (!relative.endsWith('.txt')) {
                 const url = relative.replace(/(^|\/)index\.html$/, '$1') || './';
-                shellFiles.push(url);
+                if (!relative.startsWith('admin/')) shellFiles.push(url);
                 revision.update(relative).update(fs.readFileSync(file));
             }
         }
     }
     collectShell(OUT);
     const worker = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    write('sw.js', worker.replace('__SHELL_VERSION__', revision.digest('hex').slice(0, 20))
+    const version = revision.update(worker).digest('hex').slice(0, 20);
+    for (const file of htmlFiles) {
+        const html = fs.readFileSync(file, 'utf8');
+        fs.writeFileSync(file, html.replace('__STARTUP_VERSION__', version).replace('__STARTUP_FILES__', embed(shellFiles)));
+    }
+    write('sw.js', worker.replace('__SHELL_VERSION__', version)
         .replace('__SHELL_FILES__', JSON.stringify(shellFiles)));
     write('.nojekyll', '');
     console.log(`Built ${blogs.length} posts, ${albums.length} albums -> dist/ (base path: "${base || '/'}")`);

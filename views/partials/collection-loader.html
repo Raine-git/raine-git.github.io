@@ -5,8 +5,7 @@
   <progress class="sr-only" aria-label="Content loading progress"></progress>
   {{/if}}
   {{#if shapeLoader}}
-  <span class="loading-shape" aria-hidden="true"></span>
-  <script type="module" async src="/js/loading-shape.js"></script>
+  {{> partials/loading-shape}}
   {{/if}}
   {{#if albumProgress}}
   <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">

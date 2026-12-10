@@ -4,16 +4,24 @@ const cacheName = prefix + '__SHELL_VERSION__';
 const shell = new Set(__SHELL_FILES__.map(file => new URL(file, scope).href));
 const offline = new URL('offline.html', scope).href;
 
-self.addEventListener('install', event => {
-    event.waitUntil((async () => {
+let pending;
+function fillCache() {
+    if (!pending) pending = (async () => {
         const cache = await caches.open(cacheName);
-        const urls = [...shell];
-        for (let offset = 0; offset < urls.length; offset += 8) {
-            const batch = urls.slice(offset, offset + 8);
-            await cache.addAll(batch.map(url => new Request(url, { cache: 'reload' })));
+        const saved = new Set((await cache.keys()).map(request => request.url));
+        const missing = [...shell].filter(url => !saved.has(url));
+        for (let offset = 0; offset < missing.length; offset += 8) {
+            await cache.addAll(missing.slice(offset, offset + 8).map(url => new Request(url, { cache: 'reload' })));
         }
-        await self.skipWaiting();
-    })());
+    })().finally(() => { pending = null; });
+    return pending;
+}
+self.addEventListener('install', event => {
+    event.waitUntil(fillCache().then(() => self.skipWaiting()));
+});
+self.addEventListener('message', event => {
+    if (event.data !== 'prepare-site' || !event.ports[0]) return;
+    event.waitUntil(fillCache().then(() => event.ports[0].postMessage(true), () => event.ports[0].postMessage(false)));
 });
 
 self.addEventListener('activate', event => {

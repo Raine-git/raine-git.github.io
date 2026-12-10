@@ -1,56 +1,64 @@
 <style>
-  html.site-starting { background: var(--md-sys-color-background, #fef7ff); }
-  html.site-starting body { visibility: hidden !important; }
-  html.site-starting::after {
-    content: "";
+  #startup-indicator { display: none; }
+  html.cache-check body, html.site-starting body { visibility: hidden !important; }
+  html.cache-check, html.site-starting { background: var(--md-sys-color-surface); }
+  html.site-starting #startup-indicator {
+    visibility: visible;
+    display: grid;
+    place-items: center;
     position: fixed;
     inset: 0;
-    margin: auto;
-    width: 2.5rem;
-    height: 2.5rem;
-    box-sizing: border-box;
-    border: 3px solid var(--md-sys-color-outline-variant, #cdc4d3);
-    border-top-color: var(--md-sys-color-primary, #6750a4);
-    border-radius: 50%;
     z-index: 2147483647;
-    animation: startup-spin .85s linear infinite;
-  }
-  @media (prefers-color-scheme: dark) {
-    html.site-starting { background: var(--md-sys-color-background, #151218); }
-  }
-  @keyframes startup-spin { to { transform: rotate(1turn); } }
-  @media (prefers-reduced-motion: reduce) {
-    html.site-starting::after { animation: none; }
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-primary);
   }
 </style>
 <script>
   (() => {
+    if (!window.isSecureContext || !navigator.serviceWorker || !window.caches) return;
     const root = document.documentElement;
-    const marker = new URL('{{base}}/startup-ready', location.origin).href;
-    const cacheName = 'raine-startup-v1';
-    root.classList.add('site-starting');
-    root.setAttribute('aria-busy', 'true');
-    function reveal() {
-      root.classList.remove('site-starting');
-      root.removeAttribute('aria-busy');
+    const scope = new URL('{{base}}/', location.origin).href;
+    const version = '__STARTUP_VERSION__';
+    const files = __STARTUP_FILES__;
+    const workerUrl = new URL('sw.js?v=' + version, scope).href;
+    root.classList.add('cache-check');
+    function reveal() { root.classList.remove('cache-check', 'site-starting'); }
+    async function prepare() {
+      const cache = await caches.open('raine-website-shell:' + scope + ':' + version);
+      const saved = new Set((await cache.keys()).map(request => request.url));
+      const complete = files.every(file => saved.has(new URL(file, scope).href));
+      if (complete) reveal();
+      else {
+        root.classList.replace('cache-check', 'site-starting');
+
+      }
+      const registration = await navigator.serviceWorker.register(workerUrl);
+      if (complete) return;
+      const worker = [registration.installing, registration.waiting, registration.active]
+        .find(candidate => candidate?.scriptURL === workerUrl);
+      if (!worker) throw Error('Site cache worker unavailable.');
+      if (worker.state === 'installing') {
+        await new Promise((resolve, reject) => {
+          function changed() {
+            if (worker.state === 'installing') return;
+            worker.removeEventListener('statechange', changed);
+            if (worker.state === 'redundant') reject(Error('Cache installation failed.'));
+            else resolve();
+          }
+          worker.addEventListener('statechange', changed);
+          changed();
+        });
+      }
+      const channel = new MessageChannel();
+      await new Promise((resolve, reject) => {
+        channel.port1.onmessage = event => {
+          channel.port1.close();
+          if (event.data) resolve();
+          else reject(Error('Site cache incomplete.'));
+        };
+        worker.postMessage('prepare-site', [channel.port2]);
+      });
     }
-    // A stalled image or font should never permanently cover the page.
-    const deadline = setTimeout(reveal, 15000);
-    const cache = window.isSecureContext && 'caches' in window
-      ? caches.open(cacheName).catch(() => null) : Promise.resolve(null);
-    cache.then(async store => {
-      if (store && await store.match(marker)) reveal();
-      else if (!store && sessionStorage.getItem(marker)) reveal();
-    }).catch(() => {});
-    window.addEventListener('load', async () => {
-      try {
-        await Promise.allSettled([document.fonts?.ready, window.albumPageReady, window.articlePageReady]);
-        reveal();
-        const store = await cache;
-        if (store) await store.put(marker, new Response('ready'));
-        else sessionStorage.setItem(marker, '1');
-      } catch { reveal(); }
-      finally { clearTimeout(deadline); }
-    }, { once: true });
+    prepare().catch(console.warn).finally(reveal);
   })();
 </script>
