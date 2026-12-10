@@ -73,19 +73,32 @@
         'SM-F956': 'Samsung Galaxy Z Fold6'
     };
     const IPHONE_BY_SCREEN = {
-        '320x568@2': 'iPhone 5 / 5s / SE (1st gen)',
-        '375x667@2': 'iPhone 6 / 7 / 8 / SE (2nd–3rd gen)',
-        '414x736@3': 'iPhone 6 / 7 / 8 Plus',
+        // iPhone 5 series
+        '320x568@2': 'iPhone 5 / 5c / 5s / SE (1st gen)',
+
+        // iPhone 6–8 series
+        '375x667@2': 'iPhone 6 / 6s / 7 / 8 / SE (2nd–3rd gen)',
+        '414x736@3': 'iPhone 6 Plus / 6s Plus / 7 Plus / 8 Plus',
+
+        // iPhone X series
         '375x812@3': 'iPhone X / XS / 11 Pro',
-        '360x780@3': 'iPhone 12 mini / 13 mini',
         '414x896@2': 'iPhone XR / 11',
         '414x896@3': 'iPhone XS Max / 11 Pro Max',
+
+        // iPhone 12–13 series
+        '360x780@3': 'iPhone 12 mini / 13 mini',
         '390x844@3': 'iPhone 12 / 12 Pro / 13 / 13 Pro / 14',
-        '428x926@3': 'iPhone 12 / 13 Pro Max / 14 Plus',
+        '428x926@3': 'iPhone 12 Pro Max / 13 Pro Max / 14 Plus',
+
+        // iPhone 14–18 series
         '393x852@3': 'iPhone 14 Pro / 15 / 15 Pro / 16',
         '430x932@3': 'iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus',
         '402x874@3': 'iPhone 16 Pro',
-        '440x956@3': 'iPhone 16 Pro Max'
+        '440x956@3': 'iPhone 16 Pro Max',
+        '402x874@3': 'iPhone 16 Pro / 17 / 18 Pro',
+        '402x868@3': 'iPhone 17 Pro',
+        '440x956@3': 'iPhone 16 Pro Max / 17 Pro Max / 18 Pro Max',
+        '420x912@3': 'iPhone Air'
     };
     function detectOS(ua, uad, hi, touch) {
         const plat = hi.platform || (uad && uad.platform) || '', pv = hi.platformVersion || '', major = parseInt(pv, 10);
