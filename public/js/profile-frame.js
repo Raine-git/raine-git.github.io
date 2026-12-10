@@ -50,11 +50,20 @@
     temp.appendChild(tp);
     document.body.appendChild(temp);
     SHAPES.forEach(s => {
-        tp.setAttribute('d', s.d);
+        // Sample at a larger scale so small curves survive path flattening.
+        const units = 1000;
+        tp.setAttribute('d', s.d.replace(/-?\d*\.?\d+/g, n => Number(n) * units));
         const len = tp.getTotalLength(), raw = [];
         for (let i = 0; i < N; i++) {
             const p = tp.getPointAtLength(i / N * len);
-            raw.push({ x: p.x, y: p.y });
+            raw.push({ x: p.x / units, y: p.y / units });
+        }
+        // Keep every tip inside the square photo at every rotation angle.
+        const radius = Math.max(...raw.map(p => Math.hypot(p.x - .5, p.y - .5)));
+        const scale = Math.min(1, .495 / radius);
+        for (const p of raw) {
+            p.x = .5 + (p.x - .5) * scale;
+            p.y = .5 + (p.y - .5) * scale;
         }
         let best = 0, dist = Infinity;
         raw.forEach((p, i) => {
@@ -127,12 +136,7 @@
         angle = (angle + direction * 30 * dt) % 360;
         if (angle < 0)
             angle += 360;
-        avatars().forEach(w => {
-            w.style.transform = `rotate(${angle.toFixed(3)}deg)`;
-            const img = w.querySelector('img');
-            if (img)
-                img.style.transform = `rotate(${(-angle).toFixed(3)}deg)`;
-        });
+        pathEl.setAttribute('transform', `rotate(${angle.toFixed(3)} 0.5 0.5)`);
         requestAnimationFrame(rotate);
     }
     requestAnimationFrame(rotate);

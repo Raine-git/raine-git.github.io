@@ -2055,22 +2055,20 @@ html.reduce-motion #qr-canvas {
 }
 
 .profile-frame.cookie-avatar {
+  appearance: none;
+  background: transparent;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: visible;
   border-radius: 0 !important;
   clip-path: url('#raine-website-cookie-clip');
   -webkit-clip-path: url('#raine-website-cookie-clip');
   transition: none;
-  will-change: transform;
   touch-action: manipulation;
 }
 
 .profile-frame.cookie-avatar:hover,
 .profile-frame.cookie-avatar:active {
   transform: none;
-}
-
-.cookie-avatar .profile-frame-image {
-  will-change: transform;
 }
 
 .profile-frame-top {
