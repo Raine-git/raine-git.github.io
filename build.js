@@ -6,21 +6,8 @@ const ROOT = __dirname, OUT = path.join(ROOT, 'dist');
 const NAVS = ['home', 'blogs', 'albums', 'utilities', 'about'];
 const BLOG_TITLE = 'Articles';
 const embed = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-const scriptVersions = {
-    'admin/dashboard': '20261209-load-error',
-    'gallery': '20261126-details-header',
-    'album-download': '20261126-browser-save',
-    'utilities/timezone': '20261126-smooth-scroll',
-    'm3-calendar': '20261122-shared-calendar',
-    'blog-list': '20261123-filter-motion',
-    'raine-website-content': '20261122-blog-tags',
-    'markdown': '20261118-blog-lines',
-    'markdown-visual': '20261118-blog-lines',
-    'admin/blog-editor': '20261122-blog-tags',
-    'collection-loading': '20261123-collection-stagger',
-    'settings': '20261122-control-motion',
-};
-const script = (...names) => names.map(name => `<script src="/js/${name}.js?v=${scriptVersions[name] || '20261111j'}" defer></script>`).join('\n  ');
+const { createHash } = require('node:crypto');
+const fingerprint = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 12);
 const plain = md => md.replace(/```[\s\S]*?```/g, ' ').replace(/[#>*_`~\[\]()!|]/g, ' ').replace(/\s+/g, ' ').trim();
 function computeBase(cfg) {
     const norm = b => {
@@ -41,7 +28,22 @@ function build() {
     if (hosted && !cfg.supabase?.publishableKey) throw Error('Missing hosted editor configuration');
     const adminApi = hosted ? [] : ['admin/local-api'];
     const hostedSource = hosted ? fs.readFileSync(path.join(ROOT, 'public/js/admin/hosted-api.js')) : null;
-    const hostedModule = hosted && 'admin/hosted-' + require('node:crypto').createHash('sha256').update(hostedSource).digest('hex').slice(0, 12);
+    const hostedModule = hosted && 'admin/hosted-' + fingerprint(hostedSource);
+    const connectionScript = hosted && 'window.RaineHostedConfig = ' + embed(cfg.supabase) + ';';
+    const versions = new Map();
+    if (hosted) {
+        versions.set('admin/connection', fingerprint(connectionScript));
+        versions.set(hostedModule, fingerprint(hostedSource));
+    }
+    function script(...names) {
+        return names.map(name => {
+            if (!versions.has(name)) {
+                const bytes = fs.readFileSync(path.join(ROOT, 'public/js', name + '.js'));
+                versions.set(name, fingerprint(bytes));
+            }
+            return '<script src="/js/' + name + '.js?v=' + versions.get(name) + '" defer></script>';
+        }).join('\n  ');
+    }
     fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
     fs.mkdirSync(OUT, { recursive: true });
     const write = (rel, data) => {
@@ -59,7 +61,7 @@ function build() {
         const root = path.resolve(ROOT, folder);
         const file = path.resolve(root, localImage[2]);
         if (file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-            const version = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+            const version = fingerprint(fs.readFileSync(file));
             profileImage += '?profile=' + version;
         }
     }
@@ -70,7 +72,7 @@ function build() {
             loginType: hosted ? 'email' : 'text',
             profileEditUrl,
             privacyEmail: site.contact?.email,
-            hostedScripts: hosted ? script('admin/connection', hostedModule, 'articles-data', 'live-content') : '',
+            hostedScripts: hosted ? script('admin/connection', hostedModule, 'live-content', 'articles-data') : '',
             contentRoute: /^(blogs?|albums?)\//.test(rel),
             siteName: cfg.siteName,
             blogTitle: BLOG_TITLE,
@@ -200,7 +202,7 @@ function build() {
         scripts: script('albums-live', 'gallery', 'collection-loading', 'album-download')
     });
     albums.forEach(al => {
-        const grid = al.photos.map((p, i) => `<button type="button" data-index="${i}" class="group relative aspect-square card-media-tile overflow-hidden bg-md-surface-container" aria-label="${esc(p.caption || 'Open photo ' + (i + 1))}"><img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" /></button>`).join('');
+        const grid = al.photos.map((p, i) => `<button type="button" data-index="${i}" class="group relative aspect-square card-media-tile overflow-hidden bg-md-surface-container" aria-label="${esc(p.caption || 'Open photo ' + (i + 1))}"><img data-photo-src="${esc(p.src)}" alt="${esc(p.caption)}" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" /></button>`).join('');
         page(`album/${al.slug}/index.html`, 'album', {
             pageTitle: al.title,
             topTitle: 'Photo Albums',
@@ -423,7 +425,7 @@ function build() {
     copy(path.join(ROOT, 'public', 'js'), 'js');
     if (hosted) write('js/' + hostedModule + '.js', hostedSource);
     if (hosted)
-        write('js/admin/connection.js', 'window.RaineHostedConfig = ' + embed(cfg.supabase) + ';');
+        write('js/admin/connection.js', connectionScript);
     copy(path.join(ROOT, 'public', 'images'), 'images');
     copy(path.join(ROOT, 'public', 'data'), 'data');
     copy(path.join(ROOT, 'content', 'uploads'), 'uploads');
@@ -445,7 +447,7 @@ function build() {
         }))
     }));
     const shellFiles = [];
-    const revision = require('node:crypto').createHash('sha256');
+    const revision = createHash('sha256');
     function collectShell(directory) {
         for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
             const file = path.join(directory, entry.name);

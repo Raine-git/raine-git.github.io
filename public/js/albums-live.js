@@ -28,8 +28,8 @@ window.albumPageReady = (async () => {
         header.querySelector('p + p').textContent = album.description || '';
         document.getElementById('album-download').hidden = !photos.length;
         grid.innerHTML = photos.map((photo, i) => '<button type="button" class="group relative aspect-square card-media-tile overflow-hidden bg-md-surface-container" data-index="' + i +
-            '" aria-label="' + esc(photo.caption || 'Open photo ' + (i+1)) + '"><img class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" alt="' +
-            esc(photo.caption) + '" src="' + esc(RaineWebsite.url(photo.src)) + '"></button>').join('');
+            '" aria-label="' + esc(photo.caption || 'Open photo ' + (i+1)) + '"><img class="w-full h-full object-cover group-hover:scale-105 transition duration-300" decoding="async" alt="' +
+            esc(photo.caption) + '" data-photo-src="' + esc(RaineWebsite.url(photo.src)) + '"></button>').join('');
         if (!photos.length) grid.textContent = 'This album has no photos yet.';
         const edit = document.querySelector('a[data-admin-only][href*="/admin/album/"]');
         if (edit) edit.href = RaineWebsite.url('/admin/album/?slug=' + slug);

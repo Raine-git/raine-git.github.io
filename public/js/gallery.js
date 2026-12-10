@@ -263,10 +263,6 @@
         cap.textContent = photos[i].caption || '';
         count.textContent = `${i + 1} / ${photos.length}`;
         open.href = photos[i].src;
-        [photos[(i + 1) % photos.length], photos[(i - 1 + photos.length) % photos.length]].forEach(p => {
-            const pre = new Image();
-            pre.src = p.src;
-        });
         $('lb-prev').style.visibility = $('lb-next').style.visibility = photos.length > 1 ? 'visible' : 'hidden';
         if (push)
             history.replaceState(null, '', '#' + (i + 1));
@@ -291,6 +287,7 @@
         hideDetails(true);
         const finish = () => {
             box.close();
+            img.removeAttribute('src');
             box.classList.add('hidden');
             box.classList.remove('flex', 'lb-closing', 'lb-opened');
             document.documentElement.classList.remove('lightbox-open');

@@ -1,1 +1,10 @@
 /content/blogs/*.md
+
+# Local builds, dependencies and tool state
+/dist/
+/node_modules/
+/supabase/.temp/
+.DS_Store
+
+# Local project backup
+/archive/project-history.tar

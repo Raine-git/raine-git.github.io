@@ -9,7 +9,8 @@
             // Keep the stagger visible near the top of the page and shorten the gaps in long galleries.
             const firstCards = 10;
             const laterStep = Math.min(85, 650 / Math.max(1, cards.length - firstCards));
-            cards.forEach((card, index) => {
+            const animated = document.querySelector('.album-photo-grid') ? cards.slice(0, firstCards) : cards;
+            animated.forEach((card, index) => {
                 const delay = Math.min(index, firstCards) * 85 + Math.max(0, index - firstCards) * laterStep;
                 card.style.setProperty('--collection-delay', delay + 'ms');
                 card.classList.add('collection-enter');
@@ -26,7 +27,7 @@
             });
         }
 
-        if (!root.classList.contains('collection-loading')) return;
+        if (!root.classList.contains('collection-loading') && !document.querySelector('.album-photo-grid')) return;
         const images = [...document.querySelectorAll('.collection-items img')];
         const progress = document.querySelector('.collection-loader progress');
         const label = document.querySelector('.collection-progress-label');
@@ -101,9 +102,55 @@
             updateProgress();
         }
         if (footer) {
-            await Promise.all(images.slice(0, 12).map(loadImage));
+            // Early Safari fetches every image with a src, even with loading="lazy".
+            const completed = new WeakSet();
+            const near = new Set();
+            const queue = new Set();
+            const loading = new Set();
+            async function loadPhoto(image) {
+                image.src = image.dataset.photoSrc;
+                try {
+                    await image.decode();
+                } catch {
+                    if (!image.hasAttribute('src')) return;
+                    image.classList.add('collection-image-unavailable');
+                    if (!completed.has(image)) failed++;
+                }
+                if (!completed.has(image)) {
+                    completed.add(image);
+                    settled++;
+                    updateProgress();
+                }
+            }
+            function drain() {
+                while (loading.size < 2 && queue.size) {
+                    const image = queue.values().next().value;
+                    queue.delete(image);
+                    loading.add(image);
+                    loadPhoto(image).finally(() => {
+                        if (!near.has(image)) image.removeAttribute('src');
+                        loading.delete(image);
+                        drain();
+                    });
+                }
+            }
+            await Promise.all(images.slice(0, 2).map(loadPhoto));
             window.finishCollectionLoading();
-            await Promise.all(images.slice(12).map(loadImage));
+            const observer = new IntersectionObserver(entries => {
+                for (const { target: tile, isIntersecting } of entries) {
+                    const target = tile.querySelector('img');
+                    if (isIntersecting) {
+                        near.add(target);
+                        if (!target.hasAttribute('src')) queue.add(target);
+                    } else {
+                        near.delete(target);
+                        queue.delete(target);
+                        if (!loading.has(target)) target.removeAttribute('src');
+                    }
+                }
+                drain();
+            }, { rootMargin: '160px 0px' });
+            for (const image of images) observer.observe(image.parentElement);
         } else {
             await Promise.all(images.map(loadImage));
         }

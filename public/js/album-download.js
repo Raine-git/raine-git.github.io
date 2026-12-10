@@ -106,12 +106,17 @@ function albumZip(files) {
     });
     const confirm = byId('transfer-confirm');
     const ringHost = dialog.querySelector('.transfer-ring');
-    window.addEventListener('offline', () => controller?.abort('offline'));
+    function stop(job, reason) {
+        if (!job || job.signal.aborted) return;
+        job.stopReason = reason;
+        job.abort();
+    }
+    window.addEventListener('offline', () => stop(controller, 'offline'));
     cancel.onclick = () => {
         if (controller) {
             pausedAt = performance.now();
             confirm.showModal();
-            request?.abort('paused');
+            stop(request, 'paused');
         }
         else dismissTransfer();
     };
@@ -123,7 +128,7 @@ function albumZip(files) {
     });
     byId('transfer-keep').onclick = () => confirm.close();
     byId('transfer-stop').onclick = () => {
-        controller?.abort('cancelled');
+        stop(controller, 'cancelled');
         confirm.close();
         dismissTransfer();
     };
@@ -165,7 +170,7 @@ function albumZip(files) {
         pausedTime = 0;
         pausedAt = null;
         job.signal.addEventListener('abort', () => {
-            request?.abort(job.signal.reason);
+            stop(request, job.stopReason);
             resume?.();
         }, { once: true });
         dialog.classList.remove('transfer-complete');
@@ -237,7 +242,7 @@ function albumZip(files) {
                         }
                         break;
                     } catch (error) {
-                        if (request.signal.reason !== 'paused' || job.signal.aborted) throw error;
+                        if (request.stopReason !== 'paused' || job.signal.aborted) throw error;
                     }
                 }
                 const bytes = new Uint8Array(currentBytes);
@@ -265,7 +270,7 @@ function albumZip(files) {
             detail.textContent = 'Your ZIP file is ready to save.';
             animateResult();
         } catch {
-            if (controller !== job || job.signal.reason === 'cancelled') return;
+            if (controller !== job || job.stopReason === 'cancelled') return;
             confirm.close();
             ringHost.hidden = true;
             byId('transfer-symbol').textContent = 'error';

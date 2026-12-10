@@ -96,6 +96,18 @@
     side.dataset.dropLabel = 'Place beside editor';
     bottom.dataset.dropLabel = 'Place below editor';
     const panels = Array.from(root.querySelectorAll('[data-density]'));
+    const layout = root.querySelector('.counter-layout');
+    function syncPanels() {
+        for (const zone of [side, bottom]) {
+            zone.classList.toggle('counter-zone-empty', !zone.querySelector('.counter-panel'));
+        }
+        layout.classList.toggle('counter-side-empty', side.classList.contains('counter-zone-empty'));
+        for (const panel of panels) panel.classList.toggle('counter-panel-closed', !panel.querySelector('details[open]'));
+    }
+    const observer = new MutationObserver(syncPanels);
+    for (const zone of [side, bottom]) observer.observe(zone, { childList: true });
+    root.addEventListener('toggle', syncPanels, true);
+    syncPanels();
     try {
         const order = JSON.parse(localStorage.getItem('counter-panel-order') || '[]');
         if (Array.isArray(order)) panels.sort((a, b) => order.indexOf(a.dataset.density) - order.indexOf(b.dataset.density));

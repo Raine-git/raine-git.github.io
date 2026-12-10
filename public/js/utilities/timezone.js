@@ -246,7 +246,7 @@
             return validZone(z) && a.indexOf(z) === i;
         });
         if (!selected.length && !pendingAdd) {
-            list.innerHTML = '<div class="tz-empty-state m3-card p-8"><span class="material-symbols-rounded tz-empty-arrow" aria-hidden="true">north_east</span><h3>Add time zones to compare</h3><p>Click the “Add time zone” button</p></div>';
+            list.innerHTML = '<div class="tz-empty-state m3-card p-8"><h3>Add time zones to compare</h3><p>Click the “Add time zone” button</p></div>';
         }
         else {
             selected.forEach(function (z) {

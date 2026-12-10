@@ -8,7 +8,7 @@
         if (!animate || !hadText || !node.getClientRects().length) return;
         const style = getComputedStyle(node);
         const duration = style.getPropertyValue('--lan-fade') ? 180 * Number(style.getPropertyValue('--motion-scale').trim() || 1) : 0;
-        if (duration > 0) {
+        if (duration > 0 && node.animate && node.getAnimations) {
             node.getAnimations().filter(animation => animation.id === 'lan-label').forEach(animation => animation.cancel());
             node.animate([{ opacity: .55 }, { opacity: 1 }], { id: 'lan-label', duration, easing: 'ease-out' });
         }
@@ -102,11 +102,18 @@
         updateLabel('connection', 'Disconnected');
         if (old) {
             clearTimeout(old.timer);
+            clearTimeout(old.gatherTimer);
             old.waiter?.reject(new Error('Session ended.'));
             old.pc.close();
         }
         for (const id of ['reset', 'in', 'out', 'start', 'stop', 'controls']) el(id).hidden = true;
-        for (const id of ['create', 'join']) el(id).hidden = false;
+        for (const id of ['create', 'join']) {
+            el(id).hidden = false;
+            el(id).disabled = false;
+        }
+        el('create').textContent = 'Create test';
+        el('join').textContent = 'Join test';
+        el('show-offer').hidden = true;
         el('summary').hidden = el('meter').hidden = true;
         renderOptions();
         el('input').value = el('code').value = '';
@@ -142,12 +149,20 @@
 
     async function makeRoom(s, sdp) {
         let room;
-        try { room = await api('create', { sdp }); }
+        try {
+            room = await api('create', { sdp });
+            if (!/^\d{6}$/.test(room.code) || !room.token) throw Error('Invalid pairing code.');
+        }
         catch {
-            if (session === s && channelPending(s)) status('Six-digit pairing is unavailable. Send the offer below and choose Manual offer on the joining device.');
+            if (session === s && channelPending(s)) {
+                el('create').hidden = true;
+                el('show-offer').hidden = false;
+                status('Six-digit pairing is unavailable. Choose Use manual offer to continue.');
+            }
             return;
         }
         if (session !== s || !channelPending(s)) return;
+        el('create').hidden = true;
         el('code').value = room.code;
         el('code').hidden = true;
         el('digits').hidden = false;
@@ -159,6 +174,7 @@
             return square;
         }));
         el('code-label').textContent = 'Pairing code';
+        el('out').hidden = false;
         el('in').hidden = true;
         status('Open this page on the other device. Click on "Join test" and enter the pairing code seen above');
         try {
@@ -190,6 +206,7 @@
         channel.onopen = () => {
             if (session !== s) return;
             clearTimeout(s.timer);
+            el('create').hidden = el('join').hidden = el('show-offer').hidden = true;
             el('in').hidden = el('out').hidden = true;
             updateLabel('connection', s.host ? 'Connected as host' : 'Connected as joining device');
             el('start').hidden = false;
@@ -241,7 +258,12 @@
         el('summary').hidden = el('history').hidden = el('results').hidden = el('meter').hidden = true;
         const pc = new RTCPeerConnection({ iceServers: [] });
         const s = session = { pc, host, bytes: 0 };
-        el('create').hidden = el('join').hidden = true;
+        el('out').hidden = el('digits').hidden = el('show-offer').hidden = true;
+        const activeButton = el(host ? 'create' : 'join');
+        el(host ? 'join' : 'create').hidden = true;
+        activeButton.hidden = false;
+        activeButton.disabled = true;
+        activeButton.textContent = host ? 'Generating...' : 'Joining...';
         el('reset').hidden = false;
         pc.onconnectionstatechange = () => {
             if (session === s && pc.connectionState === 'failed') end('Could not connect. Check that both devices can reach each other on this network.', true);
@@ -249,6 +271,7 @@
         function finishGathering() {
             if (session !== s || s.descriptionSent || !pc.localDescription) return;
             s.descriptionSent = true;
+            clearTimeout(s.gatherTimer);
             clearTimeout(s.timer);
             const { type, sdp } = pc.localDescription;
             const addresses = [...sdp.matchAll(/^a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ host\b/gmi)]
@@ -259,6 +282,7 @@
             if (host && !/^a=candidate:/m.test(sdp)) return end('No local connection candidates were available in this browser.');
             if (host) {
                 makeRoom(s, sdp);
+                return;
             } else if (s.room) {
                 api('answer', { ...s.room, sdp }).then(() => {
                     if (session === s && channelPending(s)) {
@@ -268,6 +292,9 @@
                 }).catch(error => { if (session === s) end(error.message); });
                 return;
             }
+            showManualDescription(type, sdp, host);
+        }
+        function showManualDescription(type, sdp, host) {
             el('digits').hidden = true;
             el('code').hidden = false;
             el('code').value = btoa(JSON.stringify({ type, sdp }));
@@ -276,6 +303,19 @@
             el('in').hidden = !host;
             status(host ? 'Send the offer to the joining device, then paste its answer below.' : 'Send this answer back to the host device.');
         }
+        el('show-offer').onclick = () => {
+            if (session !== s || !host) return;
+            el('show-offer').hidden = true;
+            showManualDescription('offer', pc.localDescription.sdp, true);
+        };
+        s.localDescriptionReady = () => {
+            if (s.descriptionSent || session !== s) return;
+            if (pc.iceGatheringState === 'complete') return finishGathering();
+            // Some browsers gather usable candidates before signalling completion.
+            s.gatherTimer = setTimeout(() => {
+                if (!host || /^a=candidate:/m.test(pc.localDescription?.sdp || '')) finishGathering();
+            }, 5000);
+        };
         pc.onicegatheringstatechange = () => {
             if (pc.iceGatheringState === 'complete') finishGathering();
         };
@@ -303,6 +343,7 @@
             status('Preparing offer…');
             deadline(s, 'Pairing timed out. Create a new test.');
             await s.pc.setLocalDescription(await s.pc.createOffer());
+            s.localDescriptionReady();
         } catch { if (!session || session === s) end('Could not start WebRTC in this browser.'); }
     }
 
@@ -329,7 +370,10 @@
             status('Connecting…');
             deadline(s, 'Connection timed out. Check the pairing codes and local network.');
             await s.pc.setRemoteDescription(remote);
-            if (!s.host) await s.pc.setLocalDescription(await s.pc.createAnswer());
+            if (!s.host) {
+                await s.pc.setLocalDescription(await s.pc.createAnswer());
+                s.localDescriptionReady();
+            }
         } catch { if (session === s) end('Pairing failed. Start a new session on both devices.'); }
     };
 

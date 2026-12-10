@@ -9,13 +9,26 @@
         if (!response.ok) throw Error('Could not load public site content.');
         return response.json();
     }
+    let pendingCatalog;
+    function catalog() {
+        if (!pendingCatalog) {
+            const url = window.RaineHostedConfig.url + '/storage/v1/object/public/published-content/catalog.json';
+            pendingCatalog = fetch(url, { cache: 'no-store' }).then(response => {
+                if (!response.ok) throw Error('Could not load published content.');
+                return response.json();
+            }).finally(() => { pendingCatalog = null; });
+        }
+        return pendingCatalog;
+    }
     window.LiveContent = {
+        async articleFiles() {
+            if (!window.RaineHostedConfig.contentRepository) return read('website_articles', {});
+            return (await catalog()).articles;
+        },
         async albums(slug = null) {
             const config = window.RaineHostedConfig;
             if (!config.contentRepository) return read('website_albums', { requested_slug: slug });
-            const response = await fetch(config.url + '/storage/v1/object/public/published-content/catalog.json', { cache: 'no-store' });
-            if (!response.ok) throw Error('Albums could not be loaded.');
-            const { albums } = await response.json();
+            const { albums } = await catalog();
             if (slug) return albums.filter(album => album.slug === slug);
             return albums.map(({ photos = [], ...album }) => ({
                 ...album, cover: album.cover || photos[0]?.src, count: photos.length,

@@ -104,7 +104,12 @@
             reader.onload = async () => {
                 if (!repoEnabled) return resolve(reader.result);
                 try {
-                    const path = 'content/uploads/' + crypto.randomUUID() + '.' + file.type.slice(6);
+                    const bytes = crypto.getRandomValues(new Uint8Array(16));
+                    bytes[6] = (bytes[6] & 15) | 64;
+                    bytes[8] = (bytes[8] & 63) | 128;
+                    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+                    const id = [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+                    const path = 'content/uploads/' + id + '.' + file.type.slice(6);
                     const src = await repo('upload', path, { content: reader.result.split(',')[1] });
                     blobs[src] = reader.result;
                     resolve(src);
