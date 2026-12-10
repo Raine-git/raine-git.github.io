@@ -95,7 +95,7 @@
             b.setAttribute('aria-pressed', String(on));
         });
         const widthRestricted = innerWidth < 1024;
-        $$('[data-page-width]').forEach(b => {
+        $$('button[data-page-width]').forEach(b => {
             const value = b.dataset.pageWidth;
             const on = (widthRestricted ? 'default' : (p.pageWidth || 'default')) === value;
             b.classList.toggle('is-selected', on);
@@ -150,7 +150,7 @@
         roundGroups();
     }
     document.addEventListener('click', e => {
-        const t = e.target.closest('[data-motion-pref],[data-theme-mode],[data-font-scale],[data-font-weight],[data-display-size],[data-page-width],[data-accent],[data-accent-custom]');
+        const t = e.target.closest('[data-motion-pref],[data-theme-mode],[data-font-scale],[data-font-weight],[data-display-size],button[data-page-width],[data-accent],[data-accent-custom]');
         if (!t)
             return;
         const p = G.get();

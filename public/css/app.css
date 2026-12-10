@@ -2362,7 +2362,7 @@ body[data-nav-auth-gate="1"]:not(.admin-authenticated) .top-bar-inner {
 }
 
 html[data-page-width="no-limit"] .app-content-shell {
-  max-width: none !important;
+  max-width: 100% !important;
 }
 
 @media (max-width: 1023px) {

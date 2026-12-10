@@ -1,3 +1,17 @@
+<style>
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) main.app-content-shell {
+      max-width: min(100%, var(--app-page-max, 896px)) !important;
+      /* Preference updates temporarily disable palette transitions. Keep width moving. */
+      transition-property: max-width;
+      transition-duration: calc(480ms * var(--motion-scale, 1)) !important;
+      transition-timing-function: var(--motion-spatial, ease-out);
+    }
+    html:not(.reduce-motion)[data-page-width="no-limit"] main.app-content-shell {
+      max-width: 100% !important;
+    }
+  }
+</style>
 <section class="space-y-6">
 
   <div class="space-y-2">
